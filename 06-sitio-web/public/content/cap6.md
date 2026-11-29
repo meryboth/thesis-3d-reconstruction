@@ -14,7 +14,7 @@ El hallazgo central del Capítulo 5 es que **no existe una técnica óptima en t
 
 | Técnica                 | Rol en los pipelines definitivos                                                                                                                                                      | Evidencia (Capítulo 5)                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **SfM (Fotogrametría)** | Registro de cámaras y geometría de partida para Splatfacto. Output de nube de puntos para pipeline de segmentación para integración HBIM y mesh texturizada como respaldo documental. | Es la única técnica necesaria para correr otros procesos como 3DGS. Su output de nube de puntos tiene una integración óptima para flujos HBIM. Define geometría explícita a través de su mesh (sección 5.2.3).                                                                                                                                                                                               |
+| **SfM (Fotogrametría)** | Registro de cámaras y geometría de partida para Splatfacto. Output de nube de puntos para pipeline de segmentación para integración HBIM y mesh texturizada como respaldo documental. | Es la única técnica necesaria para correr otros procesos como 3DGS. Su output de nube de puntos tiene una integración óptima para flujos HBIM. Define geometría explícita a través de su mesh (sección 5.2.3).                                                                                                                                                                                               |
 | **Splatfacto (3DGS)**   | Procesamiento protagonista para el pipeline de construcción de archivo digital web. (sección 6.2.3)                                                                                   | Superó a Nerfacto en PSNR/SSIM en los tres casos de estudio (Tabla 5.7); mejor compatibilidad de publicación web entre las tres técnicas (sección 5.6); archivo liviano (Tabla 5.16)                                                                                                                                                                                                                         |
 | **Nerfacto (NeRF)**     | **Excluida de ambos pipelines definitivos**                                                                                                                                           | No ofrece una ventaja decisiva en ningún criterio de uso evaluado en esta tesis: peor que Splatfacto en fidelidad de render en los tres casos (Tabla 5.7); sin ruta de publicación web estándar (sección 5.6); no produce geometría explícita utilizable para BIM (sección 6.3); y su output fue directamente inutilizable en el caso de mayor complejidad geométrica (fallo parcial, secciones 5.4.2 y 5.7) |
 
@@ -92,10 +92,10 @@ Con el fin de profundizar acerca de la propuesta de segmentación para la nube d
 
 El script [`poc_segmentation_multi_site.py`](https://thesis-3d-reconstruction.vercel.app/?script=poc_segmentation_multi_site.py#scripts) implementa esta clasificación sin redes neuronales ni datos de entrenamiento, apoyándose únicamente en propiedades geométricas locales de la nube:
 
-1. **Nivelado**: ajuste del plano de piso por RANSAC y rotación de la nube para que quede horizontal. Ni RealityScan ni COLMAP de Nerfstudio garantizan que la nube de puntos esté correctamente posicionada sobre el eje Z con el piso en el nivel inferior y es por eso que el primer paso es la nivelación y la correspondencia de la volumetría en relación a los tres ejes. 
-2. **Verticalidad**: estimación de normales para distinguir superficies horizontales (techo/piso) de superficies verticales (muro/columna). 
-3. **Bandas de altura**: detección de picos de densidad en el histograma de alturas para ubicar la banda de techo y la banda de piso de cada caso, sin asumir una altura fija.
-4. **Columna vs. elemento no estructural**: agrupamiento de los puntos verticales en celdas de planta; una celda se clasifica como columna estructural si alcanza una fracción alta de la altura total techo-piso, y como baranda/pared no estructural si se corta antes. Este paso permite identificar con claridad muros de barandas y columnas de otro tipo de planos de geometría no estructural. 
+1. **Nivelado**: El primer paso consiste en la nivelacion porque los procesos de generacion de nube de puntos a traves del uso de COLMAP y RealityScan no siempre posicionan el edificio en los ejes de forma correcta, siendo correcto un posicionamiento de elevacion sobre el eje Z donde el plano del eje X e Y contiene la base del edificio. Este paso lo que realiza es un ajuste del plano de piso por RANSAC y rotación de la nube para que quede horizontal. 
+2. **Verticalidad**: A partir de ese paso lo que se puede distinguir es elevaciones o superficies verticales de superficies horizontales. Se realiza haciendo una estimación de normales para distinguir superficie como pisos y techos y diferenciarla de planos como paredes o columnas. 
+3. **Bandas de altura**: Con la identificacion de banda de altura lo que hacemos es distinguir donde finaliza la densidad de la nube de puntos para comprender donde se encuentra su cubierta. A partir de un histograma de alturas se puede identificar la finalizacion de la volumetria sin tener que asumir una altura especifica, que naturalmente puede ir variando en distintos edificios. 
+4. **Columna vs. elemento no estructural**: De los componentes en elevacion identificados en los pasos previos ahora es importante identificar cuales se corresponden con columnas y cuales son paredes o manposteria no estructural. Para este punto el script lo que hace es dividir la planta del edificio en una grilla y luego evalua hasta que punto de la cubierta llega el componente, si el mismo se conecta con la losa superior es porque se trata de un elemento estructural. Este paso separa columnas de barandas en la mayoría de los casos, aunque cada fragmento hereda la etiqueta de su celda de planta: los fragmentos que mezclan elementos o quedan cerca del umbral son identificados como inconclusos y requieren revisión manual (sección 6.3.3).
 
 La Tabla 6.2 resume el resultado sobre los tres casos de estudio y representa los resultados de la segmentación y cómo se generaron distintos grupos de categorías alineadas con los parámetros BIM. Por otro lado las Figuras 6.3 a 6.5 muestran la clasificación resultante en el [visor web de segmentación](https://thesis-3d-reconstruction.vercel.app/segmentador). 
 
@@ -127,31 +127,95 @@ Lo que se puede identificar a partir de la Figura 6.5 demuestra que, si el edifi
 
 *Figura 6.6 — Editor manual del visor: control de calidad humano sobre la clasificación automática antes de exportar por clase.*
 
-<h3 id="cap6-6-3-3">6.3.3 Exploración: segmentación asistida por un modelo de visión (VLM)</h3>
+<h3 id="cap6-6-3-3">6.3.3 Exploración: segmentación asistida por modelos de visión</h3>
 
-Con el fin de continuar explorando métodos para mejorar la segmentación se realizó un experimento utilizando modelos de visión (VLM, *vision-language model*). La conclusión de este experimento no terminó superando de forma exitosa el algoritmo que planteamos como solución de segmentación, principalmente porque los modelos de visión utilizados confunden con regularidad columnas estructurales con barandas y tienden a agruparlas dentro de la misma familia. Algo que el algoritmo de segmentación resuelve de forma simple: con un umbral de altura, los modelos de visión no pudieron replicar por su interpretación semántica de la geometría. 
+Teniendo en cuenta que la segmentacion a traves del script puede contener errores debido a que respeta criterios muy concretos de geometria y en algunos casos las obras arquitectonicas pueden ser mucho mas complejas que lo que suponen estas simples reglas, la tesis propone indagar tambien sobre el uso de modelos vision con el fin de descubrir si estos modelos son capaces de realizar una segmentacion de mayor calidad que la automatizacion que provee el script. A su vez, las categorias de BIM pueden contener familias mas especificas como mobiliario y vegetacion, por lo tanto este experimento tambien se propone evaluar si los modelos de vision son capaces de identificar tambien estas nuevas categorias. 
 
-Se probaron dos modelos livianos, elegidos por poder correr en el mismo hardware consumer-grade del resto del pipeline: Moondream2 (1.6B parámetros), corrido sobre los tres casos de estudio, y Qwen2-VL-2B-Instruct (2B), corrido sobre el caso de referencia como segundo punto de comparación. La Tabla 6.3 muestra cómo todos los modelos fallaron en la interpretación de baranda, o en el caso de Qwen2-VL-2B-Instruct con columna, sin capacidad para poder segmentar estas dos familias. 
+*Categorías y referencia.*: Las categorias definidas coinciden con las que utiliza Revit: columna, muro, baranda, cubierta, piso, escalera, rampa, abertura, mobiliario, vegetacion y otro. Se definieron estas categorias porque Revit es el software BIM que lidera el mercado y que marca el estandar sobre este tipo de categorizaciones. Para comparar el nivel de exactitud de los modelos de vision hubo que crear un test a ciegas donde fui definiendo de forma manual un relevamiento visual de los elementos de la obra, creando un etiquetado que nos permite utilizar como punto de partida para comprender en el futuro si las etiquetas identificas por el modelo coinciden con las propias. Las pruebas se hicieron en los tres edificios, y se definió una muestra por clase geometrica de 102 regiones (Templete 35, Los Paraguas 27 y Panteón 40). La única condicion necesaria para evaluar los tres edificios era contar con la nube de puntos y contar con la referencia del path de las imagenes que genera el colmap cuando calcula las posiciones de cámara y su recorrido. 
+Cada región se etiquetó a ciegas, sin ver la clase geométrica ni la respuesta de ningún modelo, a partir de hasta tres recortes de las fotografías del relevamiento con la región marcada y una planta de ubicación. Treinta regiones se repitieron mezcladas, sin aviso, para medir la consistencia del etiquetado: coincidieron 26 de 30 (kappa de Cohen 0,84). La referencia quedó con seis categorías presentes: 20 regiones de cubierta, 12 de mobiliario, 9 de piso, 8 de columna, 8 de baranda / parapeto y 5 de vegetación.
 
-| Modelo               | Caso de estudio             | Fragmentos evaluados            | Acierto         | Sesgo observado    |
-| -------------------- | --------------------------- | ------------------------------- | --------------- | ------------------ |
-| Moondream2           | Templete Central            | 15 (8 columna, 7 baranda)       | 7/15 (47%)      | 100% "baranda"     |
-| Moondream2           | Panteón Asociación Catalana | 19 (9 columna, 10 baranda)      | 10/19 (53%)     | 100% "baranda"     |
-| Moondream2           | Los Paraguas                | 7 (2 columna, 5 baranda)        | 5/7 (71%)       | 100% "baranda"     |
-| Moondream2           | **Total, tres sitios**      | **41 (19 columna, 22 baranda)** | **22/41 (54%)** | **100% "baranda"** |
-| Qwen2-VL-2B-Instruct | Templete Central            | 15 (8 columna, 7 baranda)       | 8/15 (53%)      | 100% "columna"     |
+*Métodos.* Se compararon cuatro métodos frente a esa referencia:
 
-*Tabla 6.3 — Acierto de dos modelos de visión livianos frente a la etiqueta del clasificador geométrico, sobre los fragmentos de columna/baranda de los tres casos de estudio (Moondream2) y del caso de referencia (Qwen2-VL-2B-Instruct). Fuente: [`poc_segmentation_vlm.py`](https://thesis-3d-reconstruction.vercel.app/?script=poc_segmentation_vlm.py#scripts), [`qwen_batch_test.py`](https://thesis-3d-reconstruction.vercel.app/?script=qwen_batch_test.py#scripts).*
+- **Regla geométrica**, la de la sección 6.3.2, traducida a las mismas categorías (cubierta, piso, columna y baranda / parapeto). Por construcción, no puede nombrar mobiliario ni vegetación.
+- **Modelo de visión chico**: Qwen3-VL-2B, un modelo abierto de 2.000 millones de parámetros, por su tamaño el modelo podria correrse en una GPU de 6GB como la que plantea el hardware de esta tesis. 
+- **Modelos de visión de gran escala**: Claude Sonnet 5.5 y Gemini 3.5 Flash, consultados por API, con hasta tres vistas por región; la clase resultante definida es la que desempata dentro de las etiquetas que se le asignan a las tres vistas. Por las caracteristicas y el peso de estos modelos no podrian correrse de forma local, por lo tanto lo que propone el pipeline en este paso es correrlos en un servicio externo y pagar un costo por la consulta. Para este experimento se utilizó como servicio externo la nube de ComfyUI. 
+- **Segmentación por texto proyectada a la nube**: Se utilizó SAM3 es un modelo de Meta que permite no solo realizar detección de objetos sino además realiza lo que se denomina *Promptable Concept Segmentation*: a partir de una serie de indicaciones el modelo identifica en una imagen los componentes o elementos que se han definido con anteriodad, la identificacion puede ser definida por un prompt que puede ser tan simple como 'pared' y tan especifico como 'pared de ladrillo con indicaciones de deterioro'. Para este experimento en concreto las marcas que se definieron fueron las siguientes: «column», «wall», «roof», «floor», «tree», etc. Corre en el equipo del pipeline (una GPU de 6 GB, unos 3 segundos por foto), sin costo por consulta y sin sacar fotografías del equipo. Se segmentaron 137 fotos del Templete, 141 de Los Paraguas y 146 del Panteón; el umbral de confianza y el mínimo de votos por punto se eligieron en un sitio y se aplicaron al otro, en los dos sentidos.
 
-![Fragmento de columna real (izquierda, proporciones reales) y en contexto dentro del Templete Central (derecha, en rojo), que Moondream2 clasificó incorrectamente como baranda](/content/assets/cap6-poc-vlm-frag-columna.png)
+Los modelos de visión que responden preguntas recibieron dos: una cerrada, que da la lista de categorías, y una abierta («¿qué hay dentro del recuadro rojo?»), leída con un diccionario fijo. Se excluyeron las vistas en que se veían personas, por lo que los modelos que miran recortes evalúan 100 de las 102 regiones. El modelo chica evalúa 80 regiones: 60 de los dos primeros y 20 del Panteón.
 
-*Figura 6.7 — Ejemplo de clasificación fallida: fragmento de 2,23 m de altura, geométricamente una columna, visualmente inequívoco en el panel izquierdo — el modelo respondió "baranda" de todas formas. Fuente: [`poc_segmentation_vlm.py`](https://thesis-3d-reconstruction.vercel.app/?script=poc_segmentation_vlm.py#scripts).*
+![Seis regiones de la muestra con su recorte de foto y la clase asignada por la autora, la regla geométrica, Gemini, Claude y SAM3](/content/assets/cap6-vlm-mc-ejemplos.png)
 
-Si bien podemos confirmar que el pipeline de ComfyUI con VLM funciona de forma correcta, la segmentación y sus resultados en la clasificación fueron negativos: ni Moondream2 ni Qwen2-VL-2B-Instruct superaron al umbral geométrico simple en esta tarea puntual. Se llega a la conclusión de que la idea de utilizar VLMs para la segmentación es buena y puede llegar a funcionar para el objetivo de esta investigación, pero los modelos utilizados en las pruebas eran livianos y fueron entrenados mayormente con fotografías, por lo tanto no tienen capacidad para generalizar bien imágenes que no vieron durante su entrenamiento. Por lo tanto esta oportunidad de incorporar VLMs a la segmentación se abre como una futura línea de trabajo, incorporando las siguientes pruebas:
+*Figura 6.7 — Un ejemplo de ser regiones utilizadas para la clasificacion y la clase que se le fue asignada a cada componente identificado en la imagen. Hubo acierto del 100% en la identificacion de columnas. El cesped fue catalogado como vegetación que es una etiqueta correta, se identificó tambien la naturaleza de la baranda que es parte del equipamiento público. Gemini pudo identificar con éxito los muros del panteón y su cubierta, incluso teniendo una arquitectura ornamental de gran complejidad que no separa de forma limpia la geometría de sus partes como sí lo hace el Templete por su naturaleza moderna.*
 
-1. Modelos más grandes
+![Tres fotografías del relevamiento y las máscaras de SAM3 coloreadas por categoría](/content/assets/cap6-vlm-mc-sam3-mapas.png)
 
-2. Fine-tuning sobre ejemplos de nube de puntos arquitectónicas
+*Figura 6.8 — La imagen ilustra la segmentación por texto a partir de imagenes utilizando el modelo SAM3 con confianza de 0,7 o más. En las izquierda las imagenes utilizadas como referencia del ddataset y a la derecha las máscaras realizadas por el modelo con el fin de identificar las categorias especificadas con anticipación. Un aspecto interesante del analisis de SAM3 es que la cubierta desde un punto de vista peatonal no la identificó como tal, pero lo hizo en imágenes aéreas, un factor que permite tambien entender la importancia de una captura y registro completo de la obra desde distintas alturas para darle a los modelos mayor contexto de las mismas. El modelo SAM3 tuvo dificultades para distinguir la diferencia entre columnas y muros en El Panteón, una confusión entendible considerando que en este tipo de obras los componentes estructurales son parte tambien de su envolvente y distinguirlos es asumir que las columnas son estructurales y no solo una parte ornamental de las fachadas.*
+
+*Resultados.* Al momento de comprender los resultados y hacer una comparativa directa con la segmentacion por script con reglas geométricas podemos afirmar que los modelos de gran escala y la segmentacion por texto realizada con SAM3 supera ampliamente los resultados del script. La unica excepción a este analisis es el modelo chico, que es el unico que no supera la segmentación geométrica. (Tablas 6.3 y 6.4, Figura 6.9).
+Antes de comenzar con el análisis compartivo es importante distinguir las metricas que se utilizaron. Para comparar cada método con el etiquetado manual se usa el F1, una medida que se calcula por categoría y va de 0 a 1. Combina dos preguntas: de todas las regiones que el método etiquetó como, por ejemplo, «columna», cuántas lo eran realmente (precisión); y de todas las columnas que había, cuántas encontró (exhaustividad o *recall*). El F1 solo es alto si las dos respuestas son buenas: un método que llama «columna» a todo encuentra todas las columnas, pero se equivoca casi siempre, y su F1 es bajo. El macro-F1 es el promedio simple del F1 de todas las categorías, de modo que cada una pesa lo mismo sin importar cuántas regiones tenga. Se eligió esta medida porque la muestra está desbalanceada (20 regiones de cubierta contra 5 de vegetación): el acierto simple premiaría a un método que solo reconoce bien la categoría más frecuente, mientras que el macro-F1 exige un buen desempeño en todas. 
+
+La comparativa entre modelos tiene una primera diferencia y es la categorización con pregunta abierta y con pregunta cerrada. La pregunta cerrada sería aquella que se hizo con opciones concretas: se le muestra al modelo la imagen y se le da una serie de opciones (que son las categorías de objetos arquitectónicos que se definieron al comienzo), y el modelo elige la opción que considera mejor. Para preguntas cerradas los resultados fueron los siguientes: el macro-F1 del script que utiliza la regla geométrica es de tan solo 0,31, mientras que Gemini como modelo grande de análisis de visión logra 0,68 y Claude alcanza 0,60. SAM3, que no responde preguntas sino que segmenta las fotos a partir de textos, obtiene 0,51. Con los tres edificios, Gemini con la pregunta cerrada supera a SAM3 con una diferencia que no se explica por el azar (+0,16; IC 95 % +0,07 a +0,26). Esa ventaja sale casi toda del Panteón, donde Gemini llega a 0,70 y SAM3 se queda en 0,37 (Tablas 6.3 y 6.4).
+
+Con la pregunta abierta los dos modelos grandes pierden parte de su ventaja, lo que indica que la lista de opciones sí los ayuda: sin ella, describen el elemento con palabras más vagas («paved path», «stone dome») y las vistas de una misma región coinciden menos. Gemini, que era el modelo con mejor score en preguntas cerradas, baja de 0,68 a 0,54, y Claude de 0,60 a 0,55; con la pregunta abierta, ninguno de los dos supera a SAM3. Qwen3-VL-2B, que es el modelo más chico del análisis, da una devolución muy parecida en ambos casos: 0,47 en cerrada y 0,46 en abierta (evaluado con una vista por región, en 80 regiones).
+
+| Método                | Templete (35 regiones) | Los Paraguas (25) | Panteón (40) |
+| --------------------- | ---------------------- | ----------------- | ------------ |
+| Regla geométrica      | 0,55                   | 0,50              | 0,24         |
+| SAM3                  | 0,79                   | 0,68              | 0,37         |
+| Gemini, cerrada       | 0,82                   | 0,79              | 0,70         |
+| Gemini, abierta       | 0,67                   | 0,71              | 0,47         |
+| Claude, cerrada       | 0,74                   | 0,65              | 0,70         |
+| Claude, abierta       | 0,70                   | 0,66              | 0,56         |
+| Qwen (chico), cerrada | 0,59                   | 0,43              | 0,48*        |
+| Qwen (chico), abierta | 0,48                   | 0,23              | 0,59*        |
+
+*Tabla 6.3 — Macro-F1 de cada método en cada edificio, frente al etiquetado manual (más alto es mejor). Entre paréntesis, la cantidad de regiones evaluadas en cada edificio.*
+
+* En el Panteón, Qwen se evaluó en 20 de las 40 regiones, sorteadas por presupuesto; en esas mismas 20, la regla da 0,35 (no 0,24). Qwen se evaluó con una vista por región; Gemini y Claude votan entre hasta tres vistas. Con 20 a 40 regiones por sitio, los intervalos de confianza son anchos (por ejemplo, Gemini cerrada en el Panteón: 0,56–0,96).
+
+| Método                                             | Regiones | Macro-F1 (IC 95 %) | Acierto simple | Diferencia de macro-F1 con la regla (IC 95 %) |
+| -------------------------------------------------- | -------- | ------------------ | -------------- | --------------------------------------------- |
+| Regla geométrica (sección 6.3.2)                   | 102      | 0,31 (0,27–0,40)   | 54 %           | —                                             |
+| VLM chico: Qwen3-VL-2B, pregunta cerrada (1 vista) | 80       | 0,47 (0,37–0,55)   | 50 %           | +0,08 (−0,03 a +0,17)                         |
+| VLM chico: Qwen3-VL-2B, pregunta abierta (1 vista) | 80       | 0,46 (0,34–0,57)   | 40 %           | +0,07 (−0,06 a +0,19)                         |
+| VLM grande: Gemini 3.5 Flash, pregunta cerrada     | 100      | 0,68 (0,60–0,83)   | 76 %           | +0,36 (+0,28 a +0,48)                         |
+| VLM grande: Claude Sonnet 5.5, pregunta cerrada    | 100      | 0,60 (0,53–0,73)   | 73 %           | +0,28 (+0,20 a +0,38)                         |
+| VLM grande: Claude Sonnet 5.5, pregunta abierta    | 100      | 0,55 (0,47–0,69)   | 63 %           | +0,23 (+0,14 a +0,34)                         |
+| VLM grande: Gemini 3.5 Flash, pregunta abierta     | 100      | 0,54 (0,46–0,67)   | 59 %           | +0,22 (+0,12 a +0,33)                         |
+| Segmentación por texto: SAM3 proyectado a la nube  | 102      | 0,51 (0,44–0,64)   | 70 %           | +0,19 (+0,12 a +0,29)                         |
+| Regla + SAM3: la regla decide columna y cubierta   | 102      | 0,41 (0,33–0,52)   | 58 %           | +0,09 (+0,02 a +0,17)                         |
+
+*Tabla 6.4 — Macro-F1 de cada método frente al etiquetado manual, con los tres edificios juntos, con el intervalo de confianza del 95 % y la diferencia con la regla geométrica. Los modelos que miran recortes evalúan 100 regiones (dos de Los Paraguas no tienen vistas sin personas) y el modelo chico 80, con una vista por región.*
+
+Mirar cada edificio por separado (Tabla 6.3 y Figura 6.10) deja ver la conclusión más importante del experimento: los modelos de gran escala con pregunta cerrada son los únicos que mantienen su rendimiento en los tres casos. En el Templete y en Los Paraguas, SAM3 queda cerca de Gemini; en el Panteón, en cambio, la regla y SAM3 caen a menos de la mitad, mientras que Gemini y Claude se sostienen en 0,70. La arquitectura ornamental del Panteón, donde la estructura y la envolvente no se separan de forma limpia, es justamente el caso en el que la geometría y los textos pensados para una obra moderna dejan de alcanzar.
+
+![Macro-F1 con intervalo de confianza de cada método](/content/assets/cap6-vlm-mc-macro-f1.png)
+
+*Figura 6.9 — Macro-F1 de cada método en los tres edificios, con su intervalo de confianza del 95 % (punto: valor; línea: intervalo). La línea vertical marca el valor de la regla geométrica.*
+
+![Macro-F1 por edificio de la regla geométrica, SAM3, Gemini, Claude y Qwen con la pregunta cerrada](/content/assets/cap6-vlm-mc-por-sitio.png)
+
+*Figura 6.10 — Macro-F1 de cada método en cada edificio, con la pregunta cerrada. Gemini y Claude se sostienen en los tres casos; SAM3 acompaña a los modelos grandes en el Templete y cae en el Panteón, igual que la regla geométrica. Qwen (línea punteada) se evaluó con una vista por región y, en el Panteón, en 20 de las 40 regiones.*
+
+El detalle por clase (Figuras 6.11 y 6.12) explica de dónde sale la ventaja. La mayor parte viene de las clases que la regla no tiene —mobiliario, vegetación y muro—, que la regla no puede nombrar y que los modelos grandes reconocen con un F1 cercano a 0,9 en mobiliario y vegetación. Pero los modelos también ganan en clases que la regla sí tiene: en columna aciertan casi todas, mientras que la regla toma por columnas carteles colgantes en el Templete y troncos de árboles en el Panteón. La regla solo compite en cubierta y piso, donde la forma alcanza para decidir. El modelo chico no logra separar las clases y su respuesta cambia según el orden de las opciones (en uno de cada cuatro recortes), por lo que no resulta confiable. Combinar la regla con SAM3, dejando que la geometría decida columna y cubierta, empeora el resultado en lugar de mejorarlo.
+
+![F1 por clase de cada método](/content/assets/cap6-vlm-mc-f1-por-clase.png)
+
+*Figura 6.11 — F1 por clase y método frente al etiquetado manual, en los tres edificios (0 a 1, más alto es mejor). Entre paréntesis, cantidad de regiones de cada clase en la referencia.*
+
+![Matrices de confusión de la regla geométrica, Gemini con la pregunta cerrada y SAM3](/content/assets/cap6-vlm-mc-matrices.png)
+
+*Figura 6.12 — Matrices de confusión de la regla geométrica, de Gemini 3.5 Flash con la pregunta cerrada y de SAM3 frente al etiquetado manual, en los tres edificios. En Gemini, «otro / empate» reúne las regiones cuyas vistas no coinciden en una clase; la fila «otro» corresponde a la única región del Panteón etiquetada así.*
+
+Los errores muestran el límite de cada método. El primero es común a todos: la baranda o parapeto. Los modelos llaman «muro» a lo que etiqueté como parapeto, porque el borde bajo de mampostería del Templete, en la foto, se ve como un muro; la diferencia entre las dos categorías es más de uso que de aspecto, y ningún método la resuelve sin información de altura. El segundo es propio de SAM3 y es el que más pesa: el método depende de que los textos describan bien la arquitectura del edificio. En Los Paraguas, las baldosas rodeadas de césped salen como vegetación, porque el voto por puntos suma el pasto que las rodea; en el Panteón, los pilares y la cúpula salen como columnas (Figuras 6.8 y 6.13). Los parámetros de SAM3 se eligieron entre el Templete y Los Paraguas y se aplicaron sin cambios al Panteón: el resultado muestra que no se trasladan a otra tipología sin revisar los textos. La regla falla todavía más en el Panteón, donde confunde árboles con columnas y cubiertas, porque su criterio supone la geometría limpia de una obra moderna.
+
+![Planta de las regiones de la muestra coloreadas por clase según la autora, la regla geométrica y SAM3](/content/assets/cap6-vlm-mc-nube-clases.png)
+
+*Figura 6.13 — Planta de las regiones de la muestra sobre la nube (en gris), coloreadas por la clase de la referencia (izquierda), la regla geométrica (centro) y SAM3 (derecha). Los círculos marcan las regiones en desacuerdo con la referencia. Arriba, el Templete Central: los parapetos del perímetro, que la regla acierta y SAM3 llama muro. En el medio, Los Paraguas: el mobiliario y la vegetación que la regla agrupa como piso, y las baldosas junto al césped que SAM3 llama vegetación. Abajo, el Panteón: el cuerpo del edificio, que SAM3 llama columna, y los árboles que lo rodean, que la regla toma por columnas y cubiertas.*
+
+Esta exploración tiene límites. La referencia es el juicio de una sola persona: la consistencia del etiquetado (kappa 0,84) acota cuánto se puede afirmar. Las regiones salen de la segmentación geométrica, así que una región que mezcla elementos castiga a todos los métodos por igual. Son tres casos de estudio, no una prueba de generalización, y los valores por edificio, con 25 a 40 regiones, tienen márgenes amplios. En el Panteón, el modelo chico se evaluó en 20 de las 40 regiones, por presupuesto, y la referencia tiene una sola columna, así que el resultado de esa clase en ese edificio sale de un único caso.
+
+La conclusión para el pipeline tiene tres partes. Un modelo de visión chico, del tamaño de los que entran en el equipo, no supera a la regla geométrica y su respuesta depende de cómo se formula la pregunta: no conviene sumarlo. Los modelos de gran escala con pregunta cerrada son los más precisos y los únicos que se sostienen en los tres edificios, incluso en la arquitectura ornamental del Panteón, pero corren en un servicio externo y tienen costo por consulta. La segmentación por texto con SAM3 corre en el equipo del pipeline y supera a la regla en los tres edificios, pero su resultado depende de que los textos describan bien cada tipología. Por eso el pipeline propuesto mantiene la regla de la sección 6.3.2 con la revisión manual del visor y suma, cuando el presupuesto lo permite, la consulta a un modelo de gran escala; la segmentación por texto queda como el paso local candidato para proponer las clases que la regla no tiene, siempre que se revisen sus textos para cada tipo de edificio y bajo la misma revisión manual.
 
 <h3 id="cap6-6-3-4">6.3.4 Exploración: reconstrucción geométrica asistida por agente de IA (Blender MCP)</h3>
 
@@ -161,70 +225,70 @@ El agente no genera una malla libre a partir de la nube: ajusta geometría param
 
 ![Diagrama de arquitectura del experimento: inputs (nube densa SfM, malla Poisson de referencia, dataset original de imágenes), cadena de herramientas del agente (GPT-6 Astra, Codex, Blender MCP, Blender), el ajuste de geometría paramétrica sobre columnas y cubiertas, el output (escena .blend y export .glb) y la verificación por distancia punto-a-superficie](/content/assets/cap6-mcp-arquitectura.png)
 
-*Figura 6.8 — Arquitectura del experimento de reconstrucción geométrica asistida por agente de IA: inputs, cadena de herramientas (GPT-6 Astra → Codex → Blender MCP → Blender), ajuste de geometría paramétrica y output, con la verificación de distancia punto-a-superficie contra la misma nube de entrada. Fuente: [`build_mcp_architecture_diagram.py`](https://thesis-3d-reconstruction.vercel.app/?script=build_mcp_architecture_diagram.py#scripts).*
+*Figura 6.14 — Arquitectura del experimento de reconstrucción geométrica asistida por agente de IA: inputs, cadena de herramientas (GPT-6 Astra → Codex → Blender MCP → Blender), ajuste de geometría paramétrica y output, con la verificación de distancia punto-a-superficie contra la misma nube de entrada. Fuente: [`build_mcp_architecture_diagram.py`](https://thesis-3d-reconstruction.vercel.app/?script=build_mcp_architecture_diagram.py#scripts).*
 
 ![Escena de Blender con el modelo reconstruido de Los Paraguas y el panel del addon Blender MCP, con los cuatro objetos arquitectónicos (dos cubiertas, dos columnas) y la colección de referencias COLMAP ocultas](/content/assets/cap6-paraguas-blender-mcp-escena.png)
 
-*Figura 6.9 — Escena de Blender tras la reconstrucción: cuatro objetos arquitectónicos ajustados a la nube COLMAP, con el panel de Blender MCP a la derecha. Fuente: `captura_blender.png`, `07-modelado/01-paraguas-vicentelopez/`.*
+*Figura 6.15 — Escena de Blender tras la reconstrucción: cuatro objetos arquitectónicos ajustados a la nube COLMAP, con el panel de Blender MCP a la derecha. Fuente: `captura_blender.png`, `07-modelado/01-paraguas-vicentelopez/`.*
 
 ![Render del modelo reconstruido de Los Paraguas: dos cubiertas tipo hongo sobre sus columnas, en perspectiva](/content/assets/cap6-paraguas-reconstruccion-ia-blender.png)
 
-*Figura 6.10 — Los Paraguas, resultado final: render del modelo ajustado, con materiales de interpretación visual (no texturas fotogramétricas).*
+*Figura 6.16 — Los Paraguas, resultado final: render del modelo ajustado, con materiales de interpretación visual (no texturas fotogramétricas).*
 
-| Objeto                                    | Vértices | Caras  | Aristas no manifold | Distancia mediana a la nube (unidades SfM) | Distancia p95 (unidades SfM) |
-| ----------------------------------------- | -------- | ------ | ------------------- | ------------------------------------------ | ---------------------------- |
-| Paraguas 1 — cubierta                     | 24.962   | 25.152 | 0                   | 0,0044                                     | 0,0151                       |
-| Paraguas 1 — columna                      | 384      | 194    | 0                   | 0,0044                                     | 0,0192                       |
-| Paraguas 2 — cubierta                     | 24.962   | 25.152 | 0                   | 0,0047                                     | 0,0182                       |
-| Paraguas 2 — columna                      | 384      | 194    | 0                   | 0,0023                                     | 0,0166                       |
-| Templete Central — 196 objetos (agregado) | —        | —      | 0                   | 0,0153                                     | 0,0572                       |
-| Panteón Asociación Catalana — 926 objetos (agregado) | — | — | 0                   | 0,0580                                     | 0,2877                       |
+| Objeto                                               | Vértices | Caras  | Aristas no manifold | Distancia mediana a la nube (unidades SfM) | Distancia p95 (unidades SfM) |
+| ---------------------------------------------------- | -------- | ------ | ------------------- | ------------------------------------------ | ---------------------------- |
+| Paraguas 1 — cubierta                                | 24.962   | 25.152 | 0                   | 0,0044                                     | 0,0151                       |
+| Paraguas 1 — columna                                 | 384      | 194    | 0                   | 0,0044                                     | 0,0192                       |
+| Paraguas 2 — cubierta                                | 24.962   | 25.152 | 0                   | 0,0047                                     | 0,0182                       |
+| Paraguas 2 — columna                                 | 384      | 194    | 0                   | 0,0023                                     | 0,0166                       |
+| Templete Central — 196 objetos (agregado)            | —        | —      | 0                   | 0,0153                                     | 0,0572                       |
+| Panteón Asociación Catalana — 926 objetos (agregado) | —        | —      | 0                   | 0,0580                                     | 0,2877                       |
 
-*Tabla 6.4 — Topología y distancia del modelo ajustado contra una muestra de puntos de la misma nube utilizada para el ajuste, por objeto (Los Paraguas: 8.000 puntos, por objeto) o agregado (Templete Central: 10.000 puntos, sobre sus 196 objetos en conjunto — columnas y cubierta con relieves/accesos; Panteón Asociación Catalana: 10.000 puntos, sobre sus 926 objetos en conjunto — 88 de geometría núcleo y 838 de detalle ornamental/acceso, sin desglose por pieza individual). Fuente: `verificacion_modelo.json` en `07-modelado/01-paraguas-vicentelopez/`, `07-modelado/02-templete-central/` y `07-modelado/03-panteon-asociacion-catalana/` respectivamente.*
+*Tabla 6.5 — Topología y distancia del modelo ajustado contra una muestra de puntos de la misma nube utilizada para el ajuste, por objeto (Los Paraguas: 8.000 puntos, por objeto) o agregado (Templete Central: 10.000 puntos, sobre sus 196 objetos en conjunto — columnas y cubierta con relieves/accesos; Panteón Asociación Catalana: 10.000 puntos, sobre sus 926 objetos en conjunto — 88 de geometría núcleo y 838 de detalle ornamental/acceso, sin desglose por pieza individual). Fuente: `verificacion_modelo.json` en `07-modelado/01-paraguas-vicentelopez/`, `07-modelado/02-templete-central/` y `07-modelado/03-panteon-asociacion-catalana/` respectivamente.*
 
 **Registro del proceso — Templete Central**
 
 ![Nube de puntos densa de Templete Central importada y orientada en Blender como referencia](/content/assets/cap6-templete-proceso-01-nube-alineada.png)
 
-*Figura 6.11 — Templete Central, paso 1: referencia fotogramétrica importada y orientada. Fuente: `07-modelado/02-templete-central/proceso/`.*
+*Figura 6.17 — Templete Central, paso 1: referencia fotogramétrica importada y orientada. Fuente: `07-modelado/02-templete-central/proceso/`.*
 
 ![Geometría principal de columnas y cubierta ajustada sobre la nube, antes de agregar relieves y accesos](/content/assets/cap6-templete-proceso-02-estructura-ajustada.png)
 
-*Figura 6.12 — Templete Central, paso 2: geometría principal ajustada, antes de los relieves y accesos.*
+*Figura 6.18 — Templete Central, paso 2: geometría principal ajustada, antes de los relieves y accesos.*
 
 ![Superposición de la nube de puntos del edificio con las aristas del modelo, usada para verificar la alineación](/content/assets/cap6-templete-proceso-03-superposicion.png)
 
-*Figura 6.13 — Templete Central, paso 3: superposición de la nube y las aristas del modelo para comprobar alineación.*
+*Figura 6.19 — Templete Central, paso 3: superposición de la nube y las aristas del modelo para comprobar alineación.*
 
 ![Modelo con el patrón de relieves de la cubierta y los accesos ya agregados como detalle interpretativo](/content/assets/cap6-templete-proceso-04-relieves-accesos.png)
 
-*Figura 6.14 — Templete Central, paso 4: etapa de detalle interpretativo (relieves y accesos).*
+*Figura 6.20 — Templete Central, paso 4: etapa de detalle interpretativo (relieves y accesos).*
 
 ![Escena final del modelo de Templete Central en Blender tras la revisión geométrica y visual](/content/assets/cap6-templete-proceso-05-final.png)
 
-*Figura 6.15 — Templete Central, resultado final tras la revisión geométrica y visual.*
+*Figura 6.21 — Templete Central, resultado final tras la revisión geométrica y visual.*
 
 **Registro del proceso — Panteón Asociación Catalana**
 
 ![Nube de puntos densa del Panteón Asociación Catalana importada y orientada en Blender como referencia](/content/assets/cap6-panteon-proceso-01-nube-alineada.png)
 
-*Figura 6.16 — Panteón Asociación Catalana, paso 1: referencia fotogramétrica importada y orientada.*
+*Figura 6.22 — Panteón Asociación Catalana, paso 1: referencia fotogramétrica importada y orientada.*
 
 ![Volúmenes arquitectónicos principales ajustados sobre la nube del Panteón](/content/assets/cap6-panteon-proceso-02-volumenes.png)
 
-*Figura 6.17 — Panteón Asociación Catalana, paso 2: volúmenes principales ajustados.*
+*Figura 6.23 — Panteón Asociación Catalana, paso 2: volúmenes principales ajustados.*
 
 ![Superposición de la nube de puntos del Panteón con las aristas del modelo](/content/assets/cap6-panteon-proceso-03-superposicion.png)
 
-*Figura 6.18 — Panteón Asociación Catalana, paso 3: superposición de la nube y las aristas del modelo para comprobar alineación.*
+*Figura 6.24 — Panteón Asociación Catalana, paso 3: superposición de la nube y las aristas del modelo para comprobar alineación.*
 
 ![Ornamentos del Panteón refinados en Blender: follaje, volutas, medallón e inscripción sobre la fachada](/content/assets/cap6-panteon-proceso-04-ornamentos.png)
 
-*Figura 6.19 — Panteón Asociación Catalana, paso 4: etapa de detalle interpretativo (ornamentos de fachada, acceso, puertas de hierro y barandas).*
+*Figura 6.25 — Panteón Asociación Catalana, paso 4: etapa de detalle interpretativo (ornamentos de fachada, acceso, puertas de hierro y barandas).*
 
 ![Render final del modelo reconstruido del Panteón Asociación Catalana, con fachada, cúpula, linterna, escalinata y anexo circular](/content/assets/cap6-panteon-proceso-05-final.png)
 
-*Figura 6.20 — Panteón Asociación Catalana, resultado final tras la revisión geométrica y visual. Fuente: `panteon_perspectiva.png`, `07-modelado/03-panteon-asociacion-catalana/`.*
+*Figura 6.26 — Panteón Asociación Catalana, resultado final tras la revisión geométrica y visual. Fuente: `panteon_perspectiva.png`, `07-modelado/03-panteon-asociacion-catalana/`.*
 
 **Conclusión del experimento.** 
 
@@ -239,7 +303,7 @@ A partir de la evidencia que se recolecta en función de validar H5 se tomaron l
 - **3DGS (Splatfacto) como formato principal de exploración interactiva**, por su combinación de peso liviano (Tabla 5.16), buen desempeño de calidad visual (Tabla 5.7) y compatibilidad directa con visores web (sección 5.6).
 - **La malla SfM (.glTF) como información adicional**, útil para mediciones aproximadas y para usuarios que requieran un modelo poligonal (por ejemplo, integración con visores BIM ligeros). 
 - **Descarga dual: el .splat limpio de 3DGS y el .ply segmentado por clase**, uno por cada rama del pipeline (secciones 6.2.2 y 6.2.3) — el archivo digital propone descarga tanto del escenario en .splat como del archivo segmentado .ply para importación en BIM.
-- **Metadatos de trazabilidad por modelo**: Cada archivo en el registro data la fecha de relevamiento con el fin de dar trazabilidad a la obra y entender su estadio en el tiempo. 
+- **Metadatos de trazabilidad por modelo**: Cada archivo en el registro data la fecha de relevamiento con el fin de dar trazabilidad a la obra y entender su estadio en el tiempo.
 
 <h2 id="cap6-6-5">6.5 Recomendaciones de infraestructura</h2>
 
@@ -249,7 +313,7 @@ Si bien el hardware utilizado (Capítulo 4, Tabla 4.2) resultó exitoso para cum
 
 - Posibilidad de procesar datasets en alta resolución y más imágenes con el fin de reconstruir en 3D escenas y edificios más complejos y más grandes. 
 
-- La oportunidad de probar VLMs para segmentación más grandes y por ende más precisos al momento de categorizar con éxito las partes de la obra.
+- La oportunidad de correr en el propio equipo modelos de visión de gran escala: los VLM que mejor reconocen los elementos a partir de las fotografías del relevamiento, y los únicos que se sostuvieron en los tres edificios, hoy solo están disponibles como servicio externo. La segmentación por texto (SAM3) ya corre en el equipo del pipeline y supera a la regla geométrica, pero necesita revisar sus textos para cada tipología (sección 6.3.3).
 
 <h2 id="cap6-6-6">6.6 Síntesis del capítulo</h2>
 
@@ -259,10 +323,10 @@ Este capítulo propone formalizar la propuesta de pipeline de reconstrucción su
 
 2. Un pipeline definitivo documentado que funciona como una síntesis de todo lo aprendido durante esta investigación (sección 6.2). 
 
-3. Una prueba de concepto de segmentación semántica de la nube de puntos con control de calidad manual (sección 6.3.2) y una exploración sobre la posible utilización de VLMs para la segmentación, proponiendo un pipeline de integración con BIM más óptimo. 
+3. Una prueba de concepto de segmentación semántica de la nube de puntos con control de calidad manual (sección 6.3.2) y una exploración de la segmentación asistida por modelos de visión (sección 6.3.3): frente a un etiquetado manual de tres edificios, los modelos de visión de gran escala con las fotografías del relevamiento categorizan los componentes mejor que la regla geométrica y son los únicos que se sostienen en los tres casos (macro-F1 de 0,60–0,68 frente a 0,31). La segmentación por texto proyectada a la nube (SAM3), que corre en el equipo local, también supera a la regla (0,51), pero su ventaja no se sostuvo en el Panteón sin revisar sus textos, y un modelo de visión chico (Qwen3-VL-2B) no la supera. El pipeline mantiene la regla geométrica con revisión manual; los modelos de gran escala quedan como consulta opcional y la segmentación por texto como el paso local candidato para sumar las clases que la regla no tiene.
 
 4. Una prueba de concepto de reconstrucción geométrica asistida por un agente de IA con control directo sobre Blender (sección 6.3.4), como alternativa exploratoria a la malla texturizada — validada en los 3 casos de estudio: Los Paraguas, Templete Central y Panteón Asociación Catalana.
 
-5. Lineamientos para el archivo digital web, que ya ofrece para descarga tanto el .splat como el .ply segmentado y que documenta una cronología histórica de registros con el fin de obtener trazabilidad.  
+5. Lineamientos para el archivo digital web, que ya ofrece para descarga tanto el .splat como el .ply segmentado y que documenta una cronología histórica de registros con el fin de obtener trazabilidad.
 
 El Capítulo 7 retoma algunos de estos puntos para finalizar con futuras líneas de investigación y oportunidades de continuar ampliando lo aprendido. 

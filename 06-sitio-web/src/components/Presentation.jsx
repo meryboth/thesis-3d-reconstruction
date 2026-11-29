@@ -711,25 +711,79 @@ const SLIDES = [
     ),
   },
   {
-    id: "vlm",
+    id: "vlm-prueba",
     render: () => (
       <div className="pz-split">
         <div className="pz-split-text">
           <Kicker>Exploración · Capítulo 6, sección 6.3.3</Kicker>
-          <h2 className="pz-title">Segmentación asistida por VLM: resultado negativo</h2>
+          <h2 className="pz-title">¿Puede una inteligencia artificial reconocer las partes de un edificio?</h2>
           <p className="pz-lead">
-            Se probó reemplazar el umbral geométrico por un modelo de visión (Moondream2,
-            Qwen2-VL) para distinguir columna de baranda. Ninguno superó al clasificador simple.
+            La regla geométrica solo distingue cuatro clases y no sabe qué es un banco o un árbol. Para ver si los
+            modelos de visión lo hacen mejor, etiqueté a mano <strong>102 partes de los tres edificios</strong> mirando
+            las fotos, sin ver la respuesta de ningún método, y comparé cuatro formas de clasificarlas:
           </p>
           <ul className="pz-bullets">
-            <li>Moondream2: 54% de acierto total — pero respondió <strong>"baranda" el 100% de las veces</strong>, sin importar la imagen.</li>
-            <li>Qwen2-VL: mismo patrón, sesgo opuesto — siempre "columna".</li>
-            <li>El sesgo se sostiene incluso ante un rectángulo negro sintético: es una propiedad del modelo, no del dataset.</li>
+            <li><strong>La regla geométrica</strong> de esta tesis.</li>
+            <li><strong>Un modelo de visión chico</strong> (Qwen3-VL-2B), del tamaño de los que entran en la computadora del pipeline.</li>
+            <li><strong>Dos modelos grandes</strong> (Gemini y Claude), que se consultan en la nube: miran la foto y eligen una categoría.</li>
+            <li><strong>SAM3</strong>, que pinta cada foto según palabras como «columna», «muro» o «árbol» y lleva esa pintura a la nube de puntos.</li>
           </ul>
-          <Source>Capítulo 6, Tabla 6.3</Source>
+          <Source>Capítulo 6, sección 6.3.3 y Figura 6.7</Source>
         </div>
         <div className="pz-split-media">
-          <img src={`${A}cap6-poc-vlm-frag-columna.png`} alt="Columna clasificada incorrectamente como baranda" />
+          <img src={`${A}cap6-vlm-mc-ejemplos.png`} alt="Seis partes de los edificios con la clase que les asignó cada método" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "vlm-sam3",
+    render: () => (
+      <div className="pz-split">
+        <div className="pz-split-text">
+          <Kicker>Exploración · Capítulo 6, sección 6.3.3</Kicker>
+          <h2 className="pz-title">Cómo «mira» SAM3 las fotos del relevamiento</h2>
+          <p className="pz-lead">
+            SAM3 corre en la propia computadora del pipeline, sin costo por consulta. Pinta cada foto y, como las
+            cámaras están ubicadas en la nube, cada punto toma la clase que le asignan las fotos que lo ven.
+          </p>
+          <ul className="pz-bullets">
+            <li>En el Templete y en Los Paraguas reconoce bien columnas, pisos, cubiertas y vegetación.</li>
+            <li>En el Panteón se confunde: <strong>pinta como columnas los pilares y el cuerpo del edificio</strong>, porque en una arquitectura ornamental la estructura es parte de la fachada.</li>
+            <li>Funciona tan bien como las palabras que se le dan describan la arquitectura de cada edificio.</li>
+          </ul>
+          <Source>Capítulo 6, Figura 6.8</Source>
+        </div>
+        <div className="pz-split-media">
+          <img src={`${A}cap6-vlm-mc-sam3-mapas.png`} alt="Fotos del relevamiento de los tres edificios y lo que SAM3 pinta en cada una" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: "vlm-resultado",
+    render: () => (
+      <div className="pz-split">
+        <div className="pz-split-text">
+          <Kicker>Exploración · Capítulo 6, sección 6.3.3</Kicker>
+          <h2 className="pz-title">Los modelos grandes son los únicos que se sostienen en los tres edificios</h2>
+          <p className="pz-lead">
+            Puntaje de acierto de 0 a 1, en el que todas las categorías pesan igual.
+          </p>
+          <ul className="pz-bullets">
+            <li><strong>Gemini y Claude</strong> se mantienen cerca de 0,7 en los tres edificios, incluso en el Panteón.</li>
+            <li><strong>SAM3</strong> va casi a la par en las dos obras modernas, pero en el Panteón cae de 0,79 a 0,37.</li>
+            <li><strong>La regla geométrica</strong> cae a 0,24 en el Panteón: confunde árboles con columnas y cubiertas.</li>
+            <li><strong>El modelo chico</strong> no mejora a la regla, y su respuesta cambia según el orden en que se le dan las opciones.</li>
+          </ul>
+          <p className="pz-lead">
+            Para el pipeline: se mantiene la regla con revisión manual; un modelo grande se suma cuando el presupuesto
+            lo permite, y SAM3 queda como opción local, revisando sus palabras para cada tipo de edificio.
+          </p>
+          <Source>Capítulo 6, Tablas 6.3 y 6.4, Figura 6.10</Source>
+        </div>
+        <div className="pz-split-media">
+          <img src={`${A}cap6-vlm-mc-por-sitio.png`} alt="Puntaje de cada método en cada edificio" />
         </div>
       </div>
     ),
@@ -751,7 +805,7 @@ const SLIDES = [
             <li>Recibe <strong>dos inputs</strong> y reconstruye a partir de ellos: la nube de puntos densa, para ajustar la geometría, y el dataset original de imágenes, para consultar detalles arquitectónicos y validar visualmente la obra.</li>
             <li>Las métricas confirman que la reconstrucción es <strong>fiel a la nube de puntos</strong>: entre el <strong>66% y el 81%</strong> de los puntos quedan a menos de 0,02 unidades de la superficie ajustada, con topología limpia — 0 aristas no manifold en los tres sitios.</li>
           </ul>
-          <Source>Capítulo 6, sección 6.3.4 y Tabla 6.4</Source>
+          <Source>Capítulo 6, sección 6.3.4 y Tabla 6.5</Source>
         </div>
         <div className="pz-split-media pz-split-media-apilada">
           {[
@@ -861,6 +915,7 @@ const SLIDES = [
           <li><strong>Un único dispositivo de captura, siempre</strong> — combinar cámaras no compensa, empeora.</li>
           <li><strong>Sin preprocesamiento</strong> — el dataset original ya es suficiente.</li>
           <li>El aporte metodológico no anticipado: un clasificador geométrico de segmentación, sin ML, que agiliza la integración con BIM.</li>
+          <li>Los modelos de visión grandes reconocen las partes del edificio mejor que la regla, y son los únicos que se sostienen en los tres casos; uno chico, que entra en la computadora, no la supera.</li>
         </ul>
       </div>
     ),
@@ -875,7 +930,7 @@ const SLIDES = [
           <li>Estabilizar el registro SfM híbrido con matching guiado por dispositivo.</li>
           <li>Métrica cuantitativa de cobertura reconstruida, con referencia geométrica de control.</li>
           <li>Validar la integración HBIM/Revit con un modelador profesional.</li>
-          <li>Fine-tuning de VLMs sobre nubes de puntos arquitectónicas.</li>
+          <li>Ajustar las palabras de SAM3 a cada tipo de edificio y sumarlo al visor como propuesta de clase.</li>
           <li>Medición cuantitativa de fidelidad geométrica contra una nube de control (TLS).</li>
         </ul>
       </div>

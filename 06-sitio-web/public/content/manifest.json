@@ -689,7 +689,7 @@
     "num": 6,
     "title": "Pipeline Definitivo",
     "file": "/content/cap6.md",
-    "conclusion": "Este capítulo propone formalizar la propuesta de pipeline de reconstrucción sugerido y establece los conceptos y las conclusiones más relevantes de esta investigación:\n\n1. Un criterio de selección de técnica según el tipo de objeto patrimonial y el uso previsto (Tabla 6.1), directamente respaldado por la evidencia cuantitativa y cualitativa, que deja fuera de los pipelines definitivos a Nerfacto y descarta combinar dispositivos de captura o preprocesar las imágenes.\n\n2. Un pipeline definitivo documentado que funciona como una síntesis de todo lo aprendido durante esta investigación (sección 6.2).\n\n3. Una prueba de concepto de segmentación semántica de la nube de puntos con control de calidad manual (sección 6.3.2) y una exploración sobre la posible utilización de VLMs para la segmentación, proponiendo un pipeline de integración con BIM más óptimo.",
+    "conclusion": "Este capítulo propone formalizar la propuesta de pipeline de reconstrucción sugerido y establece los conceptos y las conclusiones más relevantes de esta investigación:\n\n1. Un criterio de selección de técnica según el tipo de objeto patrimonial y el uso previsto (Tabla 6.1), directamente respaldado por la evidencia cuantitativa y cualitativa, que deja fuera de los pipelines definitivos a Nerfacto y descarta combinar dispositivos de captura o preprocesar las imágenes.\n\n2. Un pipeline definitivo documentado que funciona como una síntesis de todo lo aprendido durante esta investigación (sección 6.2).\n\n3. Una prueba de concepto de segmentación semántica de la nube de puntos con control de calidad manual (sección 6.3.2) y una exploración de la segmentación asistida por modelos de visión (sección 6.3.3): frente a un etiquetado manual de tres edificios, los modelos de visión de gran escala con las fotografías del relevamiento categorizan los componentes mejor que la regla geométrica y son los únicos que se sostienen en los tres casos (macro-F1 de 0,60–0,68 frente a 0,31). La segmentación por texto proyectada a la nube (SAM3), que corre en el equipo local, también supera a la regla (0,51), pero su ventaja no se sostuvo en el Panteón sin revisar sus textos, y un modelo de visión chico (Qwen3-VL-2B) no la supera. El pipeline mantiene la regla geométrica con revisión manual; los modelos de gran escala quedan como consulta opcional y la segmentación por texto como el paso local candidato para sumar las clases que la regla no tiene.",
     "sections": [
       {
         "id": "cap6-6-1",
@@ -737,7 +737,7 @@
           {
             "id": "cap6-6-3-3",
             "num": "6.3.3",
-            "title": "Exploración: segmentación asistida por un modelo de visión (VLM)"
+            "title": "Exploración: segmentación asistida por modelos de visión"
           },
           {
             "id": "cap6-6-3-4",
