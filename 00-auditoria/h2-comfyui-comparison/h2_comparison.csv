@@ -1,5 +1,5 @@
 tecnica,dataset,psnr,ssim,lpips
-Nerfacto,raw,20.221,0.6536,0.1144
+Nerfacto,sin procesar,19.129,0.5935,0.3590
 Nerfacto,Dataset B (ComfyUI),17.840,0.5454,0.3892
-Splatfacto,raw,23.575,0.7562,0.3356
+Splatfacto,sin procesar,24.632,0.8387,0.1345
 Splatfacto,Dataset B (ComfyUI),22.276,0.7536,0.2266

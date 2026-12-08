@@ -1,0 +1,13 @@
+{
+ "fecha": "2026-12-08",
+ "sitio": "https://thesis-3d-reconstruction.vercel.app",
+ "visor": "visor propio del archivo digital (/modelado?site=<sitio>&embed, capa «Nube de puntos (SfM)»), three.js con PLYLoader",
+ "metodo": "Una carga completa por edificio, en un iframe de 1280x720, la primera vez que ese navegador abría el visor (sin caché). 'lista_s': segundos desde que se pide la página hasta que desaparece el aviso «Cargando nube de puntos...» y la nube está en pantalla; incluye la carga de la aplicación del sitio. 'descarga_s', 'transferido_MB' y 'tam_MB': Resource Timing del archivo nube-densa.ply. 'descargas_sin_cache_s': dos descargas adicionales del mismo archivo con fetch y cache 'no-store' (solo descarga, sin dibujar).",
+ "entorno": "el mismo de carga_visor_web.json: Chromium 156 en Windows 11, GPU integrada AMD Radeon, red doméstica",
+ "cargas": [
+  {"sitio": "paraguas", "puntos": 502817, "lista_s": 4.30, "descarga_s": 1.70, "transferido_MB": 12.0, "tam_MB": 13.6, "descargas_sin_cache_s": [0.49, 0.51]},
+  {"sitio": "templete-central", "puntos": 771468, "lista_s": 7.01, "descarga_s": 2.95, "transferido_MB": 24.5, "tam_MB": 51.4, "descargas_sin_cache_s": [1.11, 1.20]},
+  {"sitio": "panteon", "puntos": 683233, "lista_s": 5.17, "descarga_s": 1.52, "transferido_MB": 21.7, "tam_MB": 44.7, "descargas_sin_cache_s": [1.08, 0.92]}
+ ],
+ "no_medido": "Una sola carga completa por edificio (no tres, como en los splats): el visor no permite forzar una descarga nueva del archivo. No se verificó si la nube publicada es la nube densa completa o una versión reducida. No se midió la fluidez de la navegación."
+}

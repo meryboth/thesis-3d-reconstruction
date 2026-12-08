@@ -1,9 +1,9 @@
 """
 Resumen de la sesion de captura por caso de estudio y dispositivo -- duracion
-de video y fotogramas totales antes del preprocesamiento, para el Capitulo 3
-(seccion 3.6.4). Datos crudos: metadata de video (ffprobe) sobre los archivos
-originales en las carpetas de trabajo, y conteo de fotogramas ya reportado en
-la Tabla 4.6 del Capitulo 4.
+de video y fotogramas extraidos (suma de todos los vuelos y videos usados de
+cada caso), para el Capitulo 3 (seccion 3.6.4). Datos crudos: metadata de video
+(ffprobe) sobre los archivos originales en las carpetas de trabajo y conteo de
+las carpetas de fotogramas. Detalle por dataset: Tabla 3.3.
 """
 from pathlib import Path
 
@@ -17,9 +17,9 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # caso -> {dispositivo: (duracion_min, fotogramas)}
 data = {
-    "Los Paraguas": {"DJI Neo 2": (12.28, 707)},
-    "Templete Central": {"DJI Neo 2": (14.40, 1232), "Insta360 X5": (5.46, 306)},
-    "Panteón Asociación Catalana": {"DJI Neo 2": (17.63, 1506), "Insta360 X5": (3.04, 311)},
+    "Los Paraguas": {"DJI Neo 2": (12.28, 737)},
+    "Templete Central": {"DJI Neo 2": (14.40, 1721), "Insta360 X5": (2.56, 307)},
+    "Panteón Asociación Catalana": {"DJI Neo 2": (17.63, 2115), "Insta360 X5": (3.04, 365)},
 }
 
 casos = list(data.keys())
@@ -53,7 +53,7 @@ for i, dev in enumerate(("DJI Neo 2", "Insta360 X5")):
             ax2.text(xi, v, f"{v}", ha="center", va="bottom", fontsize=8)
 ax2.set_xticks(x)
 ax2.set_xticklabels(casos, fontsize=8)
-ax2.set_ylabel("Fotogramas totales (antes del preprocesamiento)")
+ax2.set_ylabel("Fotogramas extraídos")
 ax2.set_title("Fotogramas extraídos por caso y dispositivo", fontsize=10)
 ax2.grid(axis="y", alpha=0.3)
 ax2.legend(fontsize=8)

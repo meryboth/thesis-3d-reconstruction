@@ -353,16 +353,17 @@ const SLIDES = [
         <p className="pz-pitch">
           El patrimonio arquitectónico argentino se sigue documentando con fotografías y planos
           CAD: costoso, difícil de reproducir con fidelidad ante una intervención futura y parcial
-          en geometría y materialidad. No existe un archivo digital nacional que deje asentado el
-          estado actual de las obras.
+          en geometría y materialidad. Los archivos digitales existentes son parciales y no dejan
+          asentado el estado actual de las obras.
         </p>
         <div className="pz-pitch-solucion">
           <span className="pz-pitch-tag">La propuesta</span>
           <p>
             Las técnicas de visión computacional —SfM, NeRF y 3DGS— reconstruyen edificios
-            completos en 3D desde fotos o video, sin escáner. Su aplicación al patrimonio argentino
-            sigue inexplorada y no hay criterios locales para elegir entre ellas. Esta tesis las
-            compara sobre tres obras reales y propone un pipeline reproducible con software libre.
+            completos en 3D desde fotos o video, sin escáner. En el patrimonio argentino hay
+            antecedentes con fotogrametría y escáner láser, pero no se localizaron trabajos con NeRF
+            o 3DGS ni que comparen las tres técnicas. Esta tesis las compara sobre tres obras reales
+            y propone un pipeline reproducible con herramientas de uso gratuito.
           </p>
         </div>
         <p className="pz-pitch-pregunta">
@@ -461,7 +462,7 @@ const SLIDES = [
           <div className="pz-photo-card pz-photo-card-wireframe">
             <img src={`${W}panteon-wireframe.png`} alt="Panteón Asociación Catalana, estilo wireframe" />
             <h3>Panteón Asoc. Catalana</h3>
-            <p>Santiago Barris<br />1899</p>
+            <p>Atribuido a Santiago Barris<br />En Chacarita desde 1899</p>
           </div>
         </div>
       </div>
@@ -497,16 +498,16 @@ const SLIDES = [
           <Kicker>H1 · Especialización por técnica</Kicker>
           <h2 className="pz-title">Parcialmente confirmada — con una sorpresa</h2>
           <p className="pz-lead">
-            SfM es, en efecto, la única técnica con integración BIM directa. Pero Splatfacto
-            <strong> superó a Nerfacto en PSNR/SSIM en los tres casos de estudio</strong>, sin
-            excepción.
+            SfM es, en efecto, la técnica más apta para la integración con BIM. Pero Splatfacto
+            <strong> superó a Nerfacto en PSNR/SSIM en los tres casos de estudio</strong>, y SfM
+            dio los archivos más pesados, no los más livianos.
           </p>
           <ul className="pz-bullets">
-            <li>Los Paraguas (baja complejidad): 30,6 dB vs. 25,9 dB</li>
-            <li>Templete Central (media): 23,6 dB vs. 19,5 dB</li>
-            <li>Panteón Asoc. Catalana (alta): 25,9 dB vs. 10,4 dB — Nerfacto casi inutilizable</li>
+            <li>Los Paraguas (baja complejidad): 30,3 dB vs. 25,9 dB</li>
+            <li>Templete Central (media): 20,4 dB vs. 18,9 dB</li>
+            <li>Panteón Asoc. Catalana (alta): 22,8 dB vs. 17,1 dB</li>
           </ul>
-          <Source>Capítulo 5, Tabla 5.7</Source>
+          <Source>Capítulo 5, Tablas 5.7 y 5.17 · PSNR de Splatfacto vs. Nerfacto</Source>
         </div>
         <div className="pz-split-media">
           <img src={`${A}cap5-05-psnr-ssim-por-sitio.png`} alt="PSNR y SSIM por sitio y técnica" />
@@ -569,15 +570,15 @@ const SLIDES = [
       <div className="pz-split">
         <div className="pz-split-text">
           <Kicker>H2 · Preprocesamiento</Kicker>
-          <h2 className="pz-title">El preprocesamiento perjudica la reconstrucción</h2>
+          <h2 className="pz-title">No confirmada: el preprocesamiento no mejoró la reconstrucción</h2>
           <p className="pz-lead">
             Se probaron dos variantes de limpieza con ComfyUI: eliminar distractores (YOLOv8-seg
-            + inpainting LaMa) y aislar el edificio de su fondo. <strong>Ambas empeoraron los
-            resultados</strong> respecto al dataset original, sin procesar.
+            + inpainting LaMa) y aislar el edificio de su fondo. <strong>Ninguna mejoró la escena
+            completa</strong> respecto al dataset original, sin procesar (Templete Central, DJI).
           </p>
           <ul className="pz-bullets">
-            <li>Eliminar distractores: no mejora PSNR/SSIM; en Nerfacto empeora en las tres métricas.</li>
-            <li>Aislar el fondo: resultados aún peores — el contexto ayuda a interpretar el edificio, no lo perjudica.</li>
+            <li>Eliminar distractores: empeoró las métricas de reconstrucción en las dos técnicas.</li>
+            <li>Aislar el fondo: no concluyente. Midiendo solo el edificio, Splatfacto mejora levemente; sobre la escena completa rinde mejor el dataset original.</li>
           </ul>
           <Source>Capítulo 5, secciones 5.3.4 y 5.3.6</Source>
         </div>
@@ -609,7 +610,7 @@ const SLIDES = [
           </p>
           <ul className="pz-bullets">
             <li>El Panteón (alta complejidad) tuvo el mejor registro SfM de los tres casos: 99,93%.</li>
-            <li>La complejidad geométrica y la calidad de registro interactúan — no son variables independientes.</li>
+            <li>La calidad del registro podría explicar ese resultado: es una conjetura que esta tesis no puso a prueba.</li>
           </ul>
           <Source>Capítulo 5, sección 5.4</Source>
         </div>
@@ -629,16 +630,16 @@ const SLIDES = [
       <div className="pz-split">
         <div className="pz-split-text">
           <Kicker>H4 · Dataset multi-dispositivo · el hallazgo central</Kicker>
-          <h2 className="pz-title">Los datasets híbridos generan componentes desconectados</h2>
+          <h2 className="pz-title">Parcialmente confirmada: el híbrido se integra, pero no mejora</h2>
           <p className="pz-lead">
-            Combinar DJI Neo 2 e Insta360 X5 en un mismo dataset introduce un riesgo real de
-            fallo de registro, y aun logrando el registro, el resultado es peor que un único
-            dispositivo.
+            Combinar DJI Neo 2 e Insta360 X5 puede dar un único modelo, que rinde casi igual que
+            entrenar con cada dispositivo por separado. Pero no mejora las vistas del dron y
+            vuelve frágil el registro.
           </p>
           <ul className="pz-bullets">
             <li>Dos corridas de COLMAP sobre el mismo dataset híbrido: <strong>100% vs. 0,63%</strong> de registro.</li>
             <li>Los matches DJI↔Insta360 son sistemáticamente más débiles (43 inliers promedio) que dentro de un mismo dispositivo (689 DJI-DJI, 189 Insta360-Insta360).</li>
-            <li>En 3 de 4 combinaciones técnica × caso, el dataset híbrido rindió peor que cualquier dispositivo solo — sin excepción.</li>
+            <li>Con las mismas poses, el modelo híbrido rindió casi igual que el de cada dispositivo en sus propias vistas; en las de la Insta360 la calidad fue baja en todos los entrenamientos.</li>
           </ul>
           <Source>Capítulo 5, secciones 5.5.2–5.5.6</Source>
         </div>
@@ -661,11 +662,11 @@ const SLIDES = [
       <div className="pz-split">
         <div className="pz-split-text">
           <Kicker>H5 · Compatibilidad web y reproducibilidad</Kicker>
-          <h2 className="pz-title">Confirmada — y validada en vivo</h2>
+          <h2 className="pz-title">Parcialmente confirmada: validada para Gaussian Splatting</h2>
           <p className="pz-lead">
-            SfM y Splatfacto tienen rutas de publicación web directas (malla <code>.glTF</code>,
-            splat <code>.ply</code>/<code>.splat</code>); Nerfacto no. El archivo digital de esta
-            tesis carga los tres casos de estudio en un visor real, sin errores.
+            El splat se carga directo en el navegador: los tres casos abren en el archivo digital
+            sin conversión, sin errores y en pocos segundos. La malla de SfM y la salida de NeRF
+            necesitan una conversión previa, y la reproducibilidad por terceros no se evaluó.
           </p>
           <a
             className="pz-btn"
@@ -675,7 +676,7 @@ const SLIDES = [
           >
             Ver el archivo digital en vivo →
           </a>
-          <Source>Capítulo 5, sección 5.6 · Capítulo 6, sección 6.2.3</Source>
+          <Source>Capítulo 5, sección 5.6 y Tabla 5.15 · Capítulo 6, sección 6.2.3</Source>
         </div>
         <div className="pz-split-media pz-split-media-frame">
           <iframe
@@ -720,7 +721,8 @@ const SLIDES = [
           <p className="pz-lead">
             La regla geométrica solo distingue cuatro clases y no sabe qué es un banco o un árbol. Para ver si los
             modelos de visión lo hacen mejor, etiqueté a mano <strong>102 partes de los tres edificios</strong> mirando
-            las fotos, sin ver la respuesta de ningún método, y comparé cuatro formas de clasificarlas:
+            las fotos, sin ver la respuesta de ningún método (una segunda persona repitió 30 y coincidimos en 26), y
+            comparé cuatro formas de clasificarlas:
           </p>
           <ul className="pz-bullets">
             <li><strong>La regla geométrica</strong> de esta tesis.</li>
@@ -910,9 +912,9 @@ const SLIDES = [
         <h2 className="pz-title">No existe una técnica dominante — existe especialización real</h2>
         <ul className="pz-bullets pz-bullets-lg">
           <li>Splatfacto: mejor desempeño visual general y el único formato listo para la web.</li>
-          <li>SfM: insustituible para integración BIM — malla explícita, con topología.</li>
+          <li>SfM: la más apta para la integración con BIM, por su nube de puntos densa.</li>
           <li>Nerfacto: sin ventaja decisiva en ningún criterio evaluado en esta tesis.</li>
-          <li><strong>Un único dispositivo de captura, siempre</strong> — combinar cámaras no compensa, empeora.</li>
+          <li><strong>Un único dispositivo de captura</strong> — combinar cámaras no mejoró las vistas del dron y vuelve frágil el registro.</li>
           <li><strong>Sin preprocesamiento</strong> — el dataset original ya es suficiente.</li>
           <li>El aporte metodológico no anticipado: un clasificador geométrico de segmentación, sin ML, que agiliza la integración con BIM.</li>
           <li>Los modelos de visión grandes reconocen las partes del edificio mejor que la regla, y son los únicos que se sostienen en los tres casos; uno chico, que entra en la computadora, no la supera.</li>
@@ -943,8 +945,8 @@ const SLIDES = [
         <Kicker>Reflexión final · Capítulo 7</Kicker>
         <h2 className="pz-title">Los aportes de esta tesis</h2>
         <ul className="pz-bullets pz-bullets-lg pz-bullets-center">
-          <li>Se definió un pipeline open source para reconstruir en 3D patrimonio.</li>
-          <li>Se inauguró un archivo digital con los casos de estudio, que puede seguir creciendo.</li>
+          <li>Se definió un pipeline con herramientas de uso gratuito, en su mayoría open source, para reconstruir en 3D patrimonio.</li>
+          <li>Se propuso un archivo digital con los casos de estudio, que puede seguir creciendo.</li>
           <li>Se construyó un algoritmo que permite segmentar la nube de puntos, para que la integración con BIM sea más fácil.</li>
           <li>Se recomendó una estrategia de captura sólida, basada en un único dispositivo de fácil acceso y con alcance aéreo.</li>
           <li>Se validó que hay técnicas —SfM y Gaussian Splatting— que permiten reconstruir obras de complejidad geométrica y ornamental elevada.</li>

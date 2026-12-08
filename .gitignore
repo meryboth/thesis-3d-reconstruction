@@ -64,3 +64,6 @@ formato-entrega/.build-state.json
 # 05-tesis/ + plantilla-formato.docx + los scripts, que si estan versionados.
 # Si hace falta congelar la version entregada, subirla como release/adjunto, no al repo.
 formato-entrega/Tesis-Reconstruccion3D-Patrimonio.docx
+
+# Propuesta de tesis (tramite de aprobacion) -- documento personal, no se versiona
+propuesta-tesis/

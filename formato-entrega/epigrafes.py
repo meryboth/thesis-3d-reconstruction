@@ -116,9 +116,15 @@ TABLAS = {
         "Antecedentes académicos y técnicos del DJI Neo 2 y de sus modelos antecesores, "
         "por año y dominio de aplicación"
     ),
+    "capitulo6_pipeline_definitivo|Pregunta": (
+        "Aciertos de cada método frente al etiquetado manual, sobre las 100 regiones con "
+        "vista de los tres edificios. Claude y Gemini, con pregunta cerrada. «Estructurales»: "
+        "regiones etiquetadas como cubierta, piso, columna, muro o baranda / parapeto. Muro y "
+        "baranda / parapeto se cuentan como una sola categoría, porque el script las agrupa"
+    ),
     "capitulo3_caso_de_estudio|Dispositivo": (
         "Parámetros de captura configurados en el DJI Neo 2: navegación manual, salida .mp4 "
-        "a 60 fps, formato apaisado y relación de aspecto 16:9"
+        "grabada a 60 fps (50 en Los Paraguas), formato apaisado y relación de aspecto 16:9"
     ),
 }
 

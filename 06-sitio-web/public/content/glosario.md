@@ -30,7 +30,7 @@
 
 **Bundle Adjustment:** Etapa de optimización global del pipeline SfM que minimiza simultáneamente el error de reproyección de todos los puntos 3D sobre todas las imágenes.
 
-**ComfyUI:** Framework modular en nodos para procesamiento de imágenes con IA. Utilizado en esta tesis para el pipeline de preprocesamiento experimental de datasets fotográficos (hipótesis H3).
+**ComfyUI:** Framework modular en nodos para procesamiento de imágenes con IA. Utilizado en esta tesis para el pipeline de preprocesamiento experimental de datasets fotográficos (hipótesis H2).
 
 **Dataset:** Conjunto de imágenes o fotogramas de video utilizados como entrada para los algoritmos de reconstrucción 3D. La calidad, densidad y diversidad angular del dataset son factores determinantes en la calidad del modelo generado.
 

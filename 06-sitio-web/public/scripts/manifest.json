@@ -63,6 +63,15 @@
     "url": "/scripts/files/analyze_hybrid_cross_camera_matching_panteon.py"
   },
   {
+    "name": "analyze_masked_region_metrics.py",
+    "lang": "Python",
+    "description": "PSNR / SSIM / LPIPS medidos SOLO sobre el edificio (dentro de la mascara RMBG-2.0), para el experimento de mascara de entrenamiento del Templete Central (Cap. 5, 5.3.5-5.3.6, H2).",
+    "category": "Análisis",
+    "categoryBlurb": "Calculan métricas a partir de datasets/resultados ya generados (PSNR/SSIM/LPIPS, tiempos, tasas de fallo, geometría de nubes/mallas/splats).",
+    "sizeBytes": 6532,
+    "url": "/scripts/files/analyze_masked_region_metrics.py"
+  },
+  {
     "name": "analyze_masked_splat_comparison.py",
     "lang": "Python",
     "description": "Corre el mismo analisis de analyze_gaussian_splats.py sobre el export de Splatfacto entrenado con mascara de entrenamiento RMBG, para comparar contra el export raw ya documentado (315,787 gaussianas, Cap.5 5.3.1).",
@@ -79,6 +88,15 @@
     "categoryBlurb": "Calculan métricas a partir de datasets/resultados ya generados (PSNR/SSIM/LPIPS, tiempos, tasas de fallo, geometría de nubes/mallas/splats).",
     "sizeBytes": 5031,
     "url": "/scripts/files/analyze_output_weights.py"
+  },
+  {
+    "name": "analyze_paired_retraining.py",
+    "lang": "Python",
+    "description": "Tabla de resultados del reentrenamiento pareado (run_paired_retraining.ps1): por edificio y tecnica, media y desvio entre semillas de PSNR / SSIM / LPIPS medidos por ns-eval sobre el split de evaluacion (las mismas 30 imagenes para las dos…",
+    "category": "Análisis",
+    "categoryBlurb": "Calculan métricas a partir de datasets/resultados ya generados (PSNR/SSIM/LPIPS, tiempos, tasas de fallo, geometría de nubes/mallas/splats).",
+    "sizeBytes": 3826,
+    "url": "/scripts/files/analyze_paired_retraining.py"
   },
   {
     "name": "analyze_pointcloud_primitives.py",
@@ -324,6 +342,24 @@
     "url": "/scripts/files/build_masking_visual_comparison.py"
   },
   {
+    "name": "build_mcp_architecture_diagram.py",
+    "lang": "Python",
+    "description": "Diagrama de arquitectura del experimento de reconstruccion geometrica asistida por agente de IA (Capitulo 6, seccion 6.3.4): que entra, que herramientas intervienen, que hace el agente y que sale -- complementa las capturas de proceso y la…",
+    "category": "Gráficos y datasets derivados",
+    "categoryBlurb": "Generan las figuras/gráficos/tablas que se citan en los capítulos, o arman datasets intermedios (máscaras, subsets, datasets híbridos).",
+    "sizeBytes": 13027,
+    "url": "/scripts/files/build_mcp_architecture_diagram.py"
+  },
+  {
+    "name": "build_paired_datasets.py",
+    "lang": "Python",
+    "description": "Arma los tres datasets del reentrenamiento pareado Nerfacto vs. Splatfacto (revision de diciembre 2026).",
+    "category": "Gráficos y datasets derivados",
+    "categoryBlurb": "Generan las figuras/gráficos/tablas que se citan en los capítulos, o arman datasets intermedios (máscaras, subsets, datasets híbridos).",
+    "sizeBytes": 3927,
+    "url": "/scripts/files/build_paired_datasets.py"
+  },
+  {
     "name": "build_panteon_hibrido_datasets.py",
     "lang": "Python",
     "description": "Arma los datasets Nerfstudio del componente principal (972 registradas en el pico, 910 tras el filtrado final -- ver colmap_component_to_nerfstudio.py) del COLMAP nativo hibrido DJI+Insta360 de Panteon Asociacion Catalana…",
@@ -338,16 +374,16 @@
     "description": "Diagrama del pipeline definitivo unico propuesto en el Capitulo 6, seccion 6.2: un tronco comun (captura + SfM) que se bifurca en dos ramas -- integracion HBIM (izquierda) y archivo digital web (derecha) -- y converge de nuevo en la…",
     "category": "Gráficos y datasets derivados",
     "categoryBlurb": "Generan las figuras/gráficos/tablas que se citan en los capítulos, o arman datasets intermedios (máscaras, subsets, datasets híbridos).",
-    "sizeBytes": 7116,
+    "sizeBytes": 7567,
     "url": "/scripts/files/build_pipeline_diagram.py"
   },
   {
     "name": "build_psnr_vs_complejidad.py",
     "lang": "Python",
-    "description": "Grafico de dispersion: PSNR (dataset DJI) vs. nivel de complejidad geometrica, una serie por tecnica (Nerfacto / Splatfacto). Usado en Cap. 4 (B3) y Cap. 5.",
+    "description": "Grafico: PSNR (dataset DJI) vs. nivel de complejidad geometrica, una serie por tecnica (Nerfacto / Splatfacto). Usado en el Cap. 5 (B3, Grafico 5.7).",
     "category": "Gráficos y datasets derivados",
     "categoryBlurb": "Generan las figuras/gráficos/tablas que se citan en los capítulos, o arman datasets intermedios (máscaras, subsets, datasets híbridos).",
-    "sizeBytes": 1719,
+    "sizeBytes": 2714,
     "url": "/scripts/files/build_psnr_vs_complejidad.py"
   },
   {
@@ -657,6 +693,24 @@
     "url": "/scripts/files/reconstruir_paraguas_blender.py"
   },
   {
+    "name": "render_turntable.py",
+    "lang": "Python",
+    "description": "Renderiza el turntable de un modelo de 07-modelado/ para usarlo como preview.gif de su card en el Archivo Digital del sitio web.",
+    "category": "Utilidades",
+    "categoryBlurb": "Conversión de formatos, auditoría de logs y otras tareas de soporte del pipeline.",
+    "sizeBytes": 5139,
+    "url": "/scripts/files/render_turntable.py"
+  },
+  {
+    "name": "run_hybrid_mapper_camera_sharing.py",
+    "lang": "Python",
+    "description": "H4 -- el dataset hibrido DJI + Insta360 con distintas asignaciones de camara (revision de diciembre 2026).",
+    "category": "Utilidades",
+    "categoryBlurb": "Conversión de formatos, auditoría de logs y otras tareas de soporte del pipeline.",
+    "sizeBytes": 8563,
+    "url": "/scripts/files/run_hybrid_mapper_camera_sharing.py"
+  },
+  {
     "name": "audit_colmap_dji_insta360.ps1",
     "lang": "PowerShell",
     "description": "AUDITORIA COLMAP - DATASET HIBRIDO DJI + INSTA360",
@@ -673,5 +727,14 @@
     "categoryBlurb": "Conversión de formatos, auditoría de logs y otras tareas de soporte del pipeline.",
     "sizeBytes": 1353,
     "url": "/scripts/files/check_dense_cloud_logs.ps1"
+  },
+  {
+    "name": "run_paired_retraining.ps1",
+    "lang": "PowerShell",
+    "description": "Reentrenamiento pareado Nerfacto vs. Splatfacto (revision de diciembre 2026). Mismas imagenes, misma resolucion y mismo conjunto de evaluacion para las dos tecnicas en cada edificio; tres semillas por configuracion. Datasets:…",
+    "category": "Utilidades",
+    "categoryBlurb": "Conversión de formatos, auditoría de logs y otras tareas de soporte del pipeline.",
+    "sizeBytes": 5896,
+    "url": "/scripts/files/run_paired_retraining.ps1"
   }
 ]

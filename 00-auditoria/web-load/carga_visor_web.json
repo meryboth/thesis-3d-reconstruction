@@ -1,0 +1,24 @@
+{
+ "fecha": "2026-12-08",
+ "sitio": "https://thesis-3d-reconstruction.vercel.app",
+ "visor": "SuperSplat Viewer (@playcanvas/supersplat-viewer), página /archivo-digital/<sitio>/editado.html",
+ "metodo": "Cada carga abre el visor en un iframe de 1280x720 con el parámetro ?content=<archivo>?r=<aleatorio>, para que el archivo del splat se descargue de nuevo y no salga de la caché del navegador. 'primer_cuadro_s': segundos desde que se pide la página hasta que el visor oculta su indicador de carga (evento firstFrame). 'descarga_s', 'transferido_MB' y 'tam_MB': Resource Timing del archivo .ply (duración, bytes transferidos con la compresión del servidor y tamaño descomprimido). Tres cargas consecutivas por edificio.",
+ "entorno": {
+  "navegador": "Chromium 156 (navegador integrado de la app de escritorio de Claude), Windows 11",
+  "gpu_del_navegador": "AMD Radeon Graphics integrada (ANGLE, Direct3D 11)",
+  "conexion": "red doméstica; velocidad no medida aparte",
+  "protocolo": "HTTP/2"
+ },
+ "cargas": [
+  {"sitio": "paraguas", "archivo": "splat-editado.ply", "corrida": 1, "primer_cuadro_s": 4.88, "descarga_s": 3.45, "transferido_MB": 45.7, "tam_MB": 52.2},
+  {"sitio": "paraguas", "archivo": "splat-editado.ply", "corrida": 2, "primer_cuadro_s": 2.82, "descarga_s": 2.10, "transferido_MB": 45.7, "tam_MB": 52.2},
+  {"sitio": "paraguas", "archivo": "splat-editado.ply", "corrida": 3, "primer_cuadro_s": 2.02, "descarga_s": 1.58, "transferido_MB": 45.7, "tam_MB": 52.2},
+  {"sitio": "templete-central", "archivo": "splat-editado-v2.ply", "corrida": 1, "primer_cuadro_s": 14.28, "descarga_s": 13.13, "transferido_MB": 64.2, "tam_MB": 74.5},
+  {"sitio": "templete-central", "archivo": "splat-editado-v2.ply", "corrida": 2, "primer_cuadro_s": 4.06, "descarga_s": 3.38, "transferido_MB": 64.2, "tam_MB": 74.5},
+  {"sitio": "templete-central", "archivo": "splat-editado-v2.ply", "corrida": 3, "primer_cuadro_s": 3.71, "descarga_s": 3.13, "transferido_MB": 64.2, "tam_MB": 74.5},
+  {"sitio": "panteon", "archivo": "splat-editado.ply", "corrida": 1, "primer_cuadro_s": 7.92, "descarga_s": 6.68, "transferido_MB": 67.4, "tam_MB": 74.4},
+  {"sitio": "panteon", "archivo": "splat-editado.ply", "corrida": 2, "primer_cuadro_s": 6.12, "descarga_s": 5.56, "transferido_MB": 67.4, "tam_MB": 74.4},
+  {"sitio": "panteon", "archivo": "splat-editado.ply", "corrida": 3, "primer_cuadro_s": 2.95, "descarga_s": 2.32, "transferido_MB": 67.4, "tam_MB": 74.4}
+ ],
+ "no_medido": "Velocidad de render durante la navegación (cuadros por segundo), carga en otros navegadores o en dispositivos móviles, y carga con una conexión lenta. La primera carga de cada edificio fue la más lenta de las tres."
+}

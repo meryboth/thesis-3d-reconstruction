@@ -2,11 +2,11 @@
 
 El patrimonio arquitectónico constituye una de las expresiones tangibles de la identidad cultural de un pueblo. En Argentina, el conjunto de edificios históricos representa un legado irreemplazable cuya conservación plantea desafíos técnicos, económicos y organizativos.
 
-La documentación tradicional de este patrimonio se ha apoyado históricamente en fotografías y, más recientemente, en planos CAD elaborados por equipos de arquitectura. Sin embargo, estas metodologías presentan limitaciones: son costosas en tiempo y recursos humanos, difícilmente reproducibles con fidelidad ante intervenciones futuras, y ofrecen una representación parcial de la geometría y materialidad de los edificios. Hasta ahora ninguna técnica ha permitido plasmar el estado actual de estas obras de forma fehaciente con la capacidad de establecer un archivo que sea el punto de inicio para un plan de preservación.
+La documentación tradicional de este patrimonio se ha apoyado históricamente en fotografías y, más recientemente, en planos CAD elaborados por equipos de arquitectura. Sin embargo, estas metodologías presentan limitaciones: son costosas en tiempo y recursos humanos, difícilmente reproducibles con fidelidad ante intervenciones futuras, y ofrecen una representación parcial de la geometría y materialidad de los edificios. Las técnicas para plasmar el estado actual de estas obras existen y se aplicaron en casos puntuales, pero todavía no se adoptaron de forma sistemática como para establecer un archivo que sea el punto de inicio para un plan de preservación.
 
 En este contexto, las técnicas de visión computacional —en particular la fotogrametría, las redes neuronales de representación implícita conocidas como Neural Radiance Fields (NeRFs) y el método de Gaussian Splatting (3DGS)— han emergido como alternativas de alto potencial para la digitalización tridimensional de entornos construidos. Su principal ventaja radica en que permiten obtener modelos 3D densos, con textura y geometría detallada, a partir de conjuntos de imágenes sin necesidad de equipamiento de escaneo costoso. 
 
-Sin embargo, la aplicación sistemática de estas técnicas al patrimonio histórico argentino permanece inexplorada en la literatura académica. Hay desconocimiento sobre qué técnicas implementar, cuáles son las ventajas de cada una de ellas y cuál sería el pipeline o el flujo de trabajo recomendado para llegar a archivos de calidad partiendo de un relevamiento fotográfico. Existe, por lo tanto, una brecha entre el estado del arte tecnológico y su transferencia efectiva al campo de la preservación patrimonial local.
+Sin embargo, la aplicación de estas técnicas al patrimonio histórico argentino está poco desarrollada: hay antecedentes con fotogrametría y con escáner láser ([Andruchow, Morita y Delucchi, 2020](#ref-andruchow-2020); [Morita y Bilmes, 2018](#ref-morita-bilmes-2018)), pero no se localizaron trabajos que apliquen NeRF o Gaussian Splatting a la arquitectura patrimonial ni que comparen las tres técnicas. Hay desconocimiento sobre qué técnicas implementar, cuáles son las ventajas de cada una de ellas y cuál sería el pipeline o el flujo de trabajo recomendado para llegar a archivos de calidad partiendo de un relevamiento fotográfico. Existe, por lo tanto, una brecha entre el estado del arte tecnológico y su transferencia efectiva al campo de la preservación patrimonial local.
 
 La presente tesis nace de una doble pertenencia disciplinar: la de arquitecta formada en la FADU de la Universidad de Buenos Aires, y la de especialista en Tecnología de la Información que lidera un equipo de I+D en el cruce entre ramas como visión por computadora y computación espacial. Desde esa posición de intersección, el trabajo se propone investigar, comparar y sistematizar el uso de las tres familias de técnicas de reconstrucción 3D mencionadas, con el objetivo de desarrollar un pipeline reproducible para la documentación patrimonial —desde la captura de imágenes hasta la obtención de geometría texturizada— y evaluar su pertinencia en el contexto específico de la arquitectura histórica argentina.
 
@@ -14,7 +14,7 @@ La presente tesis nace de una doble pertenencia disciplinar: la de arquitecta fo
 
 La preservación del patrimonio arquitectónico argentino enfrenta una tensión estructural entre la urgencia de documentar y la escasez de recursos y de soluciones tecnológicas de avanzada que permitan acelerar estos procesos. Las instituciones responsables cuentan con capacidades técnicas y presupuestarias heterogéneas, lo que genera importantes asimetrías en la calidad y profundidad de los relevamientos existentes.
 
-Frente a esta realidad, la adopción de tecnologías de reconstrucción 3D a partir de imágenes representa una oportunidad concreta, ya que se trata de métodos de costo relativamente bajo, escalables y compatibles con flujos de trabajo existentes en arquitectura y gestión patrimonial. Sus resultados pueden integrarse, por ejemplo, en modelos HBIM (Heritage Building Information Modelling), una metodología cada vez más utilizada para documentar, analizar y conservar edificaciones históricas. No obstante, la multiplicidad de herramientas disponibles —COLMAP, RealityScan, Nerfstudio, entre otras— y la ausencia de criterios de comparación adaptados al contexto local generan incertidumbre en los equipos técnicos que intentan adoptarlas.
+Frente a esta realidad, la adopción de tecnologías de reconstrucción 3D a partir de imágenes representa una oportunidad concreta, ya que se trata de métodos de costo relativamente bajo, escalables y compatibles con flujos de trabajo existentes en arquitectura y gestión patrimonial. Sus resultados pueden integrarse, por ejemplo, en modelos HBIM (Heritage Building Information Modelling), una metodología cada vez más utilizada para documentar, analizar y conservar edificaciones históricas. No obstante, la multiplicidad de herramientas disponibles —COLMAP ([Schönberger y Frahm, 2016](#ref-schonberger-2016-sfm)), RealityScan ([Epic Games, 2026](#ref-epic-realityscan)), Nerfstudio ([Tancik et al., 2023](#ref-tancik-2023)), entre otras— y la escasez de criterios de comparación adaptados al contexto local generan incertidumbre en los equipos técnicos que intentan adoptarlas.
 
 En términos más precisos, el problema que aborda esta tesis puede formularse de la siguiente manera:
 
@@ -54,7 +54,7 @@ Desarrollar un pipeline sistemático y reproducible para la reconstrucción trid
 
 <h3 id="cap1-1-4-1">1.4.1 Relevancia científica</h3>
 
-Desde el punto de vista de la investigación en tecnología de la información, esta tesis contribuye al estado del arte en tres dimensiones. En primer lugar, sistematiza la comparación de tres familias de técnicas de reconstrucción 3D —fotogrametría basada en Structure from Motion (SfM), NeRFs y Gaussian Splatting— en un escenario de uso concreto y con métricas cuantitativas rigurosas, algo que los trabajos previos han abordado de forma parcial o en contextos distintos al patrimonial. En segundo lugar, introduce la variable del preprocesamiento de imágenes mediante flujos de trabajo en ComfyUI como factor experimental controlado, aspecto que no ha sido estudiado sistemáticamente en la literatura. En tercer lugar, orienta el análisis al patrimonio arquitectónico argentino, un corpus de casos prácticamente ausente en la producción académica internacional sobre el tema.
+Desde el punto de vista de la investigación en tecnología de la información, esta tesis contribuye al estado del arte en tres dimensiones. En primer lugar, sistematiza la comparación de tres familias de técnicas de reconstrucción 3D —fotogrametría basada en Structure from Motion (SfM), NeRFs y Gaussian Splatting— en un escenario de uso concreto y con métricas cuantitativas, algo que los trabajos previos han abordado de forma parcial ([Croce et al., 2024](#ref-croce-2024); [Yu et al., 2025](#ref-yu-2025)). En segundo lugar, introduce la variable del preprocesamiento de imágenes mediante flujos de trabajo en ComfyUI ([Comfy Org, s.f.](#ref-comfyui)) como factor experimental controlado, aspecto con antecedentes parciales (sección 3.7.1). En tercer lugar, orienta el análisis al patrimonio arquitectónico argentino, un corpus de casos poco representado en la producción académica internacional sobre el tema.
 
 <h3 id="cap1-1-4-2">1.4.2 Relevancia disciplinar y social</h3>
 
@@ -80,7 +80,7 @@ La aplicación de un pipeline de limpieza y preprocesamiento de imágenes —que
 
 **H3 — COMPLEJIDAD GEOMÉTRICA**
 
-El desempeño relativo de SfM, NeRF y 3DGS —medido en términos de calidad visual y estabilidad del resultado— se ve afectado de forma diferencial por el nivel de complejidad geométrica y ornamental del objeto relevado, siendo esperable una divergencia creciente entre técnicas a medida que aumenta dicha complejidad.
+La complejidad geométrica y ornamental del objeto relevado influye negativamente en la calidad de las reconstrucciones: se espera que los edificios de geometría más simple den resultados de mayor calidad, y que esa calidad baje a medida que aumentan la complejidad, el detalle y la ornamentación.
 
 **H4 — DATASET MULTI-DISPOSITIVO**
 
@@ -100,7 +100,7 @@ La presente tesis abarca las siguientes dimensiones de análisis y producción:
 
 - Diseño y ejecución de un conjunto de experimentos comparativos sobre tres edificios de valor patrimonial argentino que representan una escala creciente de complejidad geométrica y ornamental —equipamiento urbano de geometría simple, arquitectura moderna de complejidad media y arquitectura ornamental de alta complejidad—, utilizando datasets de video/imágenes de drone y/o cámara convencional.
 
-- Evaluación cuantitativa mediante métricas de calidad de imagen (PSNR, SSIM).
+- Evaluación cuantitativa mediante métricas de calidad de imagen (PSNR, SSIM, LPIPS).
 
 - Propuesta de un pipeline de adquisición, preprocesamiento y reconstrucción documentado y reproducible.
 

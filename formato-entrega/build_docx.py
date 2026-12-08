@@ -103,6 +103,7 @@ def run(text, *, font=TNR, sz=BODY_SZ, b=0, i=0, u="none", color="000000"):
 
 INLINE_RE = re.compile(
     r'(?P<link>\[(?P<ltext>[^\]]*)\]\((?P<lhref>[^)\s]+)\))'
+    r'|(?P<bi>\*\*\*(?P<bitext>.+?)\*\*\*)'
     r'|(?P<bold>\*\*(?P<btext>.+?)\*\*)'
     r'|(?P<ital>(?<![\*\w])\*(?P<itext>[^*\n]+?)\*(?!\*))'
     r'|(?P<code>`(?P<ctext>[^`\n]+)`)',
@@ -140,6 +141,9 @@ def inline_runs(text, *, sz=BODY_SZ, base_b=0, base_i=0, font=TNR, color="000000
                 # anclas internas (#ref-...) -> solo el texto
                 out.extend(inline_runs(ltext, sz=sz, base_b=base_b, base_i=base_i,
                                        font=font, color=color, hyperlinks=hyperlinks))
+        elif m.group("bi"):
+            out.extend(inline_runs(m.group("bitext"), sz=sz, base_b=1, base_i=1,
+                                   font=font, color=color, hyperlinks=hyperlinks))
         elif m.group("bold"):
             out.extend(inline_runs(m.group("btext"), sz=sz, base_b=1, base_i=base_i,
                                    font=font, color=color, hyperlinks=hyperlinks))
@@ -371,8 +375,21 @@ def table_xml(rows, hyperlinks):
     for c in range(ncols):
         longest = max(len(strip_md(rows[r][c])) for r in range(len(rows)))
         weights.append(max(6, min(longest, 60)))
+    # piso por columna: que entre sin cortarse su palabra mas larga (una cifra con
+    # unidad, como "4,82 GB", cuenta como una sola). Sin este piso, una columna de
+    # datos cortos al lado de columnas de texto largo quedaba de ~15 pt y partia
+    # las cifras letra por letra.
+    def palabra_mas_larga(texto):
+        texto = re.sub(r"(\d) (GB|MB|dB|fps|min|s|%|px|h)\b", r"\1 \2", strip_md(texto))
+        return max((len(p) for p in re.split(r"[ \-/]+", texto)), default=0)
+
+    minimos = [min(110 * max(palabra_mas_larga(rows[r][c]) for r in range(len(rows))) + 230, 2400)
+               for c in range(ncols)]
+    if sum(minimos) > TEXT_WIDTH_DXA:
+        minimos = [int(m * TEXT_WIDTH_DXA / sum(minimos)) for m in minimos]
+    resto = TEXT_WIDTH_DXA - sum(minimos)
     total = sum(weights)
-    widths = [int(TEXT_WIDTH_DXA * w / total) for w in weights]
+    widths = [m + int(resto * w / total) for m, w in zip(minimos, weights)]
     widths[-1] += TEXT_WIDTH_DXA - sum(widths)
 
     out = [f'<w:tbl><w:tblPr><w:tblStyle w:val="Table1"/>'
