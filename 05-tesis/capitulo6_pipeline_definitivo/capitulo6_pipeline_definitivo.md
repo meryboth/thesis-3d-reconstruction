@@ -148,7 +148,7 @@ Cada región se etiquetó a ciegas, sin ver la clase geométrica ni la respuesta
 
 Los modelos de visión que responden preguntas recibieron dos: una cerrada, que da la lista de categorías, y una abierta («¿qué hay dentro del recuadro rojo?»), leída con un diccionario fijo. Se excluyeron las vistas en que se veían personas, por lo que los modelos que miran recortes evalúan 100 de las 102 regiones. El modelo chico evalúa 80 regiones: 60 de los dos primeros y 20 del Panteón.
 
-![Seis regiones de la muestra con su recorte de foto y la clase asignada por la autora, la regla geométrica, Gemini, Claude y SAM3](media/vlm-mc-ejemplos.png)
+![Seis regiones de la muestra con su recorte de foto y la clase de referencia, la de la regla geométrica, Gemini, Claude y SAM3](media/vlm-mc-ejemplos.png)
 
 *Figura 6.7 — Seis regiones de la muestra, con su recorte y la clase asignada por cada método.*
 
@@ -259,7 +259,7 @@ El detalle por clase (Figuras 6.11 y 6.12) explica de dónde sale la ventaja. La
 
 Los errores muestran el límite de cada método. El primero es común a todos: la baranda o parapeto. Los modelos llaman «muro» a lo que etiqueté como parapeto, porque el borde bajo de mampostería del Templete, en la foto, se ve como un muro; la diferencia entre las dos categorías es más de uso que de aspecto, y ningún método la resuelve sin información de altura. El segundo es propio de SAM3 y es el que más pesa: el método depende de que los textos describan bien la arquitectura del edificio. En Los Paraguas, las baldosas rodeadas de césped salen como vegetación, porque el voto por puntos suma el pasto que las rodea; en el Panteón, los pilares y la cúpula salen como columnas (Figuras 6.8 y 6.13). Los parámetros de SAM3 se eligieron entre el Templete y Los Paraguas y se aplicaron sin cambios al Panteón: el resultado muestra que no se trasladan a otra tipología sin revisar los textos. La regla falla todavía más en el Panteón, donde confunde árboles con columnas y cubiertas, porque su criterio supone la geometría limpia de una obra moderna.
 
-![Planta de las regiones de la muestra coloreadas por clase según la autora, la regla geométrica y SAM3](media/vlm-mc-nube-clases.png)
+![Planta de las regiones de la muestra coloreadas por clase según la referencia, la regla geométrica y SAM3](media/vlm-mc-nube-clases.png)
 
 *Figura 6.13 — Planta de las regiones de la muestra sobre la nube (en gris), coloreadas por la clase de la referencia (izquierda), la regla geométrica (centro) y SAM3 (derecha), para el Templete Central (arriba), Los Paraguas (medio) y el Panteón (abajo). Los círculos marcan las regiones en desacuerdo con la referencia.*
 
