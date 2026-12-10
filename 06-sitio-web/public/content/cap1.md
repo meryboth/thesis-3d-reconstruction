@@ -112,7 +112,7 @@ La presente tesis abarca las siguientes dimensiones de análisis y producción:
 
 Se reconocen las siguientes limitaciones que enmarcan el alcance de las conclusiones:
 
-- Las pruebas de la investigación estarán basadas en una selección de construcciones argentinas que pueda validarse su valor patrimonial y priorizando un registro exterior de los mismos por sobre uno interior.
+- Las pruebas de la investigación estarán basadas en una selección de construcciones argentinas cuyo valor patrimonial pueda validarse y priorizando un registro exterior de los mismos por sobre uno interior.
 
 - Los resultados en términos de tiempos de procesamiento estarán parcialmente condicionados por las capacidades del hardware disponible (GPU consumer-grade), lo que puede no ser representativo de entornos de producción profesional.
 

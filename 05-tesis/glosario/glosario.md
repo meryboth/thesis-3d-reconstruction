@@ -18,13 +18,13 @@
 
 **Fotogrametría:** Ciencia y técnica que permite obtener medidas tridimensionales de un objeto o escena a partir del análisis de fotografías. Término introducido por Albrecht Meydenbauer en 1867. En su forma computacional moderna se apoya en los algoritmos SfM y MVS. Técnica de referencia para documentación patrimonial con integración BIM.
 
-**NeRF (Neural Radiance Fields):** Método de representación de escenas 3D como campos de radiancia continuos y volumétricos, optimizados mediante un MLP a partir de imágenes 2D. Introducido por [Mildenhall et al. (2020)](#ref-mildenhall-2020). Técnica de referencia para producción cinemática y síntesis de vistas fotorrealistas desde trayectorias inéditas.
+**NeRF (Neural Radiance Fields):** Método de representación de escenas 3D como campos de radiancia continuos y volumétricos, optimizados mediante un MLP a partir de imágenes 2D. Introducido por [Mildenhall et al. (2020)](#ref-mildenhall-2020). Técnica de referencia para producción cinematográfica y síntesis de vistas fotorrealistas desde trayectorias inéditas.
 
 **SfM (Structure from Motion):** Familia de algoritmos de visión computacional que recupera la estructura tridimensional de una escena y las posiciones de las cámaras a partir de imágenes, analizando el movimiento aparente de puntos de interés entre vistas. Formalizado por [Ullman (1979)](#ref-ullman-1979).
 
-**Nerfacto:** Implementación de NeRF dentro de Nerfstudio, optimizada para velocidad de entrenamiento mediante hash encoding multiresolución y muestreo por importancia. Una de las dos técnicas comparadas en los tres casos de estudio de esta tesis.
+**Nerfacto:** Implementación de NeRF dentro de Nerfstudio, optimizada para velocidad de entrenamiento mediante hash encoding multiresolución y muestreo por importancia. Una de las tres técnicas comparadas en los tres casos de estudio de esta tesis.
 
-**Splatfacto:** Implementación de 3D Gaussian Splatting dentro de Nerfstudio. La segunda de las dos técnicas comparadas en los tres casos de estudio de esta tesis.
+**Splatfacto:** Implementación de 3D Gaussian Splatting dentro de Nerfstudio. Otra de las tres técnicas comparadas en los tres casos de estudio de esta tesis.
 
 **Pipeline y procesamiento**
 
@@ -40,7 +40,7 @@
 
 **Floaters:** Artefactos de reconstrucción consistentes en fragmentos de geometría y color sin correspondencia con la escena real, típicamente desconectados de la estructura principal. Falla característica de NeRF (y en menor medida de 3DGS) ante datasets con registro SfM débil o geometría/ornamentación compleja.
 
-**Inpainting:** Técnica que reconstruye el contenido de una región eliminada de una imagen a partir del contexto circundante. Utilizada en esta tesis como etapa final del pipeline de limpieza de distractores, luego de la detección y el enmascarado (Capítulo 5, sección 5.2.3).
+**Inpainting:** Técnica que reconstruye el contenido de una región eliminada de una imagen a partir del contexto circundante. Utilizada en esta tesis como etapa final del pipeline de limpieza de distractores, luego de la detección y el enmascarado (Capítulo 5, sección 5.3).
 
 **Keypoints:** Puntos de interés detectados automáticamente en imágenes mediante descriptores como SIFT o SURF, utilizados en el pipeline SfM para establecer correspondencias entre vistas.
 
@@ -48,9 +48,9 @@
 
 **Multi-View Stereo (MVS):** Algoritmo que estima la profundidad de cada píxel por correlación fotométrica entre vistas adyacentes, produciendo una nube de puntos densa a partir de las poses de cámara estimadas por SfM.
 
-**Novel View Synthesis:** Síntesis de vistas fotorrealistas desde ángulos no presentes en el conjunto de entrenamiento. Aplicación central de NeRF para producción cinemática, y capacidad relevante de 3DGS para entornos interactivos.
+**Novel View Synthesis:** Síntesis de vistas fotorrealistas desde ángulos no presentes en el conjunto de entrenamiento. Aplicación central de NeRF para producción cinematográfica, y capacidad relevante de 3DGS para entornos interactivos.
 
-**ParallelDataManager:** Componente de Nerfstudio encargado de cargar y distribuir en paralelo el dataset de imágenes durante el entrenamiento. Responsable de la limitación de memoria detectada en esta tesis al entrenar Nerfacto sobre datasets grandes (1000+ imágenes), que obligó a entrenar sobre un subset reducido en varios de los casos de estudio (ver limitaciones metodológicas, Capítulo 4).
+**ParallelDataManager:** Componente de Nerfstudio encargado de cargar y distribuir en paralelo el dataset de imágenes durante el entrenamiento. Responsable de la limitación de memoria detectada en esta tesis al entrenar Nerfacto sobre datasets grandes (1000+ imágenes), que obligó a entrenar sobre un subset reducido en varios de los casos de estudio (Capítulo 4, sección 4.10).
 
 **Pipeline:** Secuencia ordenada de etapas de procesamiento que transforma un conjunto de imágenes de entrada en un modelo 3D de salida.
 
@@ -64,15 +64,15 @@
 
 **CloudCompare:** Software de código abierto para edición, limpieza y análisis de nubes de puntos densas. Utilizado en esta tesis para limpieza de outliers y cálculo de métricas geométricas sobre las nubes densas exportadas.
 
-**COLMAP:** Software de código abierto de Structure from Motion y Multi-View Stereo. Utilizado en esta tesis como pipeline de SfM nativo (vía `ns-process-data` o directamente por línea de comandos), alternativo a RealityScan.
+**COLMAP:** Software de código abierto de Structure from Motion y Multi-View Stereo. Utilizado en esta tesis como pipeline de SfM nativo (vía `ns-process-data` o directamente por línea de comandos); resolvió el SfM de la mayoría de los datasets (Capítulo 4, Tabla 4.5).
 
-**LaMa (Large Mask Inpainting):** Modelo de inpainting basado en convoluciones de Fourier rápidas. Utilizado en el pipeline de limpieza de distractores de esta tesis (Capítulo 5, sección 5.2.3) para reconstruir el fondo en las áreas donde se eliminaron distractores.
+**LaMa (Large Mask Inpainting):** Modelo de inpainting basado en convoluciones de Fourier rápidas. Utilizado en el pipeline de limpieza de distractores de esta tesis (Capítulo 5, sección 5.3) para reconstruir el fondo en las áreas donde se eliminaron distractores.
 
 **Nerfstudio:** Framework de código abierto para el entrenamiento, evaluación y exportación de modelos NeRF y 3D Gaussian Splatting a partir de un pipeline de datos común. Framework central utilizado en esta tesis para entrenar Nerfacto y Splatfacto sobre los datasets de los tres casos de estudio.
 
-**RealityScan:** Software comercial de fotogrametría (Epic Games). Utilizado en esta tesis como pipeline de SfM principal para los datasets finales, exportado a formato COLMAP para su uso posterior en Nerfstudio.
+**RealityScan:** Software comercial de fotogrametría (Epic Games). Utilizado en esta tesis para resolver el SfM de parte de los datasets finales (Capítulo 4, Tabla 4.5), exportado a formato COLMAP para su uso posterior en Nerfstudio.
 
-**YOLOv8-seg:** Modelo de detección y segmentación de instancias de la familia YOLO (You Only Look Once). Utilizado en esta tesis para detectar y generar máscaras de distractores (personas, aves, vehículos) sobre las imágenes del dataset (Capítulo 5, sección 5.2.3).
+**YOLOv8-seg:** Modelo de detección y segmentación de instancias de la familia YOLO (You Only Look Once). Utilizado en esta tesis para detectar y generar máscaras de distractores (personas, aves, vehículos) sobre las imágenes del dataset (Capítulo 5, sección 5.3).
 
 **Representaciones y formatos**
 
@@ -88,7 +88,7 @@
 
 **SDF (Signed Distance Function):** Función que asigna a cada punto del espacio su distancia con signo a la superficie más cercana. Utilizada en 3DGSR para representar implícitamente la geometría dentro del framework de 3DGS.
 
-**.glTF / .GLB:** Formato abierto de distribución de modelos 3D optimizado para transmisión web eficiente. Formato de distribución recomendado para el repositorio digital patrimonial.
+**.glTF / .GLB:** Formato abierto de distribución de modelos 3D optimizado para transmisión web eficiente. No forma parte del pipeline de esta tesis: la malla de SfM se entrega en .obj con textura.
 
 **.SPLAT:** Formato emergente de distribución de modelos 3D Gaussian Splatting, diseñado para reducir el tamaño del archivo y facilitar la visualización web sin hardware especializado.
 

@@ -513,11 +513,11 @@ const SLIDES = [
           <img src={`${A}cap5-05-psnr-ssim-por-sitio.png`} alt="PSNR y SSIM por sitio y técnica" />
           <div className="pz-render-compare">
             <div>
-              <img src={`${W}panteon-nerfacto-render.gif`} alt="Render Nerfacto del Panteón Asociación Catalana, con floaters" />
+              <img src={`${W}templete-nerfacto-render.gif`} alt="Render Nerfacto del Templete Central" />
               <span>Nerfacto</span>
             </div>
             <div>
-              <img src={`${W}panteon-splatfacto-render.gif`} alt="Render Splatfacto del Panteón Asociación Catalana" />
+              <img src={`${W}templete-splatfacto-render.gif`} alt="Render Splatfacto del Templete Central" />
               <span>Splatfacto</span>
             </div>
           </div>
@@ -618,7 +618,7 @@ const SLIDES = [
           <img src={`${A}cap5-07-psnr-vs-complejidad.png`} alt="PSNR vs. nivel de complejidad geométrica" />
           <figure>
             <img src={`${W}panteon-nerf-vs-splat.jpg`} alt="Panteón Asociación Catalana: render de Nerfacto junto al render de Splatfacto" />
-            <figcaption>Panteón, misma vista: Nerfacto degenera en floaters (izq.); Splatfacto sostiene la geometría (der.).</figcaption>
+            <figcaption>Panteón, misma vista de evaluación: Nerfacto, más borroso (izq.); Splatfacto, con más detalle (der.).</figcaption>
           </figure>
         </div>
       </div>

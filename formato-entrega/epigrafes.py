@@ -17,38 +17,18 @@ Claves:
 IMAGENES = {
     # ---------------------------------------------------------------- Cap. 2
     "image3.webp": (
-        "Pipeline de fotogrametría SfM+MVS, de las imágenes de entrada a la nube de "
-        "puntos densa: detección de puntos de interés con descriptores SIFT o SURF, "
-        "emparejamiento de correspondencias entre pares de imágenes, estimación de la "
-        "pose relativa de cada cámara con RANSAC, triangulación incremental o global y "
-        "ajuste de haces (bundle adjustment); sobre la nube dispersa resultante, "
-        "Multi-View Stereo produce la nube densa por correlación fotométrica entre "
-        "vistas adyacentes. Elaboración propia a partir de Croce et al. (2024)"
+        "Pipeline de fotogrametría SfM+MVS, de las imágenes de entrada a la nube de puntos densa. Elaboración propia a partir de Croce et al. (2024)"
     ),
     "image4.webp": (
-        "Pipeline de NeRF, de las imágenes de entrada con poses conocidas a la síntesis "
-        "de nuevas vistas: lanzamiento de un rayo por píxel, muestreo de puntos 3D a lo "
-        "largo del rayo, predicción de color y densidad volumétrica mediante un MLP, "
-        "renderizado volumétrico por integración a lo largo del rayo y optimización del "
-        "modelo minimizando el error cuadrático medio contra la imagen real. "
-        "Elaboración propia a partir de Mildenhall et al. (2020) y Croce et al. (2024)"
+        "Pipeline de NeRF, de las imágenes de entrada con poses conocidas a la síntesis de nuevas vistas. Elaboración propia a partir de Mildenhall et al. (2020) y Croce et al. (2024)"
     ),
     "image2.webp": (
-        "Pipeline de 3D Gaussian Splatting, de la nube dispersa de SfM al renderizado en "
-        "tiempo real: inicialización de una gaussiana 3D por punto (posición, covarianza, "
-        "opacidad y color codificado con armónicos esféricos), proyección sobre el plano "
-        "de imagen, rasterización diferenciable en GPU, optimización iterativa por pérdida "
-        "fotométrica y densificación adaptativa con clonado, división y poda de gaussianas. "
-        "Elaboración propia a partir de Westover (1990, 1991), Kerbl et al. (2023), "
-        "Chen y Wang (2024) y Lyu et al. (2025)"
+        "Pipeline de 3D Gaussian Splatting, de la nube dispersa de SfM al renderizado en tiempo real. Elaboración propia a partir de Westover (1990, 1991), Kerbl et al. (2023), Chen y Wang (2024) y Lyu et al. (2025)"
     ),
 
     # ---------------------------------------------------------------- Cap. 3
     "image1.png": (
-        "Línea de tiempo de la adopción del DJI Neo y del DJI Neo 2 en la literatura, "
-        "entre 2025 y 2026: del lanzamiento del Neo 2 y los primeros usos en vigilancia, "
-        "detección e inspección de pavimentos, al ortomosaico para navegación robótica de "
-        "PathPainter y a la certificación EASA con la documentación técnica oficial"
+        "Línea de tiempo de la adopción del DJI Neo y del DJI Neo 2 en la literatura, entre 2025 y 2026"
     ),
     "image3.jpg": (
         "Esquema de recorrido de captura en tres bucles cerrados y concéntricos, a alturas "
@@ -123,8 +103,7 @@ TABLAS = {
         "baranda / parapeto se cuentan como una sola categoría, porque el script las agrupa"
     ),
     "capitulo3_caso_de_estudio|Dispositivo": (
-        "Parámetros de captura configurados en el DJI Neo 2: navegación manual, salida .mp4 "
-        "grabada a 60 fps (50 en Los Paraguas), formato apaisado y relación de aspecto 16:9"
+        "Parámetros de captura configurados en el DJI Neo 2"
     ),
 }
 

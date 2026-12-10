@@ -20,7 +20,6 @@ const VLM_AVAILABLE = new Set(["templete-central-dji", "los-paraguas-dron", "pan
 
 const METHODS = [
   { id: "geometrica", label: "Geométrica (reglas fijas)" },
-  { id: "vlm", label: "Asistida por VLM (Moondream)" },
 ];
 
 function plyPath(siteId, method) {
@@ -38,7 +37,11 @@ const HIGHLIGHT_COLOR = new THREE.Color(0xffee58);
 
 export default function PointCloudSegmentor() {
   const mountRef = useRef(null);
-  const [site, setSite] = useState(SITES[0].id);
+  // ?sitio=<id> abre el visor directamente en ese edificio (enlaces y capturas).
+  const [site, setSite] = useState(() => {
+    const pedido = new URLSearchParams(window.location.search).get("sitio");
+    return SITES.some((s) => s.id === pedido) ? pedido : SITES[0].id;
+  });
   const [method, setMethod] = useState("geometrica");
   const [status, setStatus] = useState("Cargando...");
   const [pointCount, setPointCount] = useState(null);
@@ -286,7 +289,11 @@ export default function PointCloudSegmentor() {
         const radius = geometry.boundingSphere ? geometry.boundingSphere.radius : 10;
         // vista inicial cenital (predominantemente desde arriba, con un leve
         // desvio para conservar profundidad 3D en vez de una vista plana)
-        camera.position.set(radius * 0.4, radius * 1.9, radius * 0.4);
+        // ?camara=x,y,z (en radios de la nube) fija otra vista inicial, p. ej. para capturas.
+        const pedida = (new URLSearchParams(window.location.search).get("camara") || "")
+          .split(",").map(Number);
+        const [cx, cy, cz] = pedida.length === 3 && pedida.every(Number.isFinite) ? pedida : [0.4, 1.9, 0.4];
+        camera.position.set(radius * cx, radius * cy, radius * cz);
         controls.target.set(0, 0, 0);
         controls.update();
       },
@@ -441,9 +448,7 @@ export default function PointCloudSegmentor() {
         <h1 style={{ fontSize: 15, margin: "0 0 8px" }}>Segmentador de nube de puntos</h1>
         <p style={{ fontSize: 12, opacity: 0.75, margin: "0 0 10px", lineHeight: 1.4 }}>
           Segmentación por normales locales (verticalidad + altura) sobre la nube densa de SfM.
-          El método "VLM" reclasifica columna vs. baranda con Moondream2 (vía ComfyUI) en vez de un
-          umbral geométrico fijo — comparar con la versión geométrica. Permite marcar y eliminar
-          puntos manualmente en ambos casos.
+          Permite marcar y eliminar puntos manualmente.
         </p>
 
         <select
@@ -458,6 +463,7 @@ export default function PointCloudSegmentor() {
           ))}
         </select>
 
+        {METHODS.length > 1 && (
         <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
           {METHODS.map((m) => {
             const disabled = m.id === "vlm" && !VLM_AVAILABLE.has(site);
@@ -486,6 +492,7 @@ export default function PointCloudSegmentor() {
             );
           })}
         </div>
+        )}
 
         {status && <p style={{ fontSize: 12, color: "#f39c12" }}>{status}</p>}
         {pointCount != null && (
